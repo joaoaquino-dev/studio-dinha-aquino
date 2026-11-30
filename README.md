@@ -1,95 +1,48 @@
-# Studio Dinha Aquino — Agendamento Online
+# Studio Dinha Aquino
 
-Aplicação web **mobile-first** de agendamento online e painel administrativo para o **Studio Dinha Aquino**, inspirada na experiência direta de vitrines de agendamento (estilo AppBarber), com cálculo de sinal configurável por serviço, geração de **Pix Copia e Cola (EMV/BR Code)** e confirmação via WhatsApp.
+Sistema web *mobile-first* de agendamento online e painel administrativo para o **Studio Dinha Aquino**, com cálculo de sinal configurável por procedimento, geração de **Pix Copia e Cola (EMV / BR Code)** e confirmação via WhatsApp.
 
-## ✨ Funcionalidades
+**Produção:** https://studio-dinha-aquino.vercel.app
 
-### Fluxo Público (`/`)
-- **Seleção múltipla de serviços** agrupados por categoria, exibindo duração, preço e percentual de sinal individual.
-- **Agenda sem conflitos**: consulta horários ocupados e bloqueios em tempo real via RPC pública do Supabase, respeitando expediente, pausas e duração somada dos serviços.
-- **Política de sinal e cancelamento**: resumo transparente de valor total, sinal e restante no dia, com aceite obrigatório da política (cancelamento com menos de 48h sem estorno).
-- **Pagamento via Pix + WhatsApp**: gera código **Pix Copia e Cola** válido (padrão Banco Central com CRC16-CCITT) já com o valor exato do sinal e botão direto para enviar o comprovante no WhatsApp. O agendamento entra como **Aguardando sinal**.
+## Funcionalidades
 
-### Painel Administrativo (`/admin`)
-- **Autenticação via Supabase Auth** (acesso restrito à profissional).
-- **Agenda (Dia / Semana)**: visão compacta com confirmação de sinal, conclusão, cancelamento e atalho para WhatsApp.
-- **Lembretes de amanhã**: lista automática dos atendimentos do dia seguinte com envio de lembrete personalizado em **1 clique no WhatsApp**.
-- **Gestão de serviços**: cadastro, edição, ativação/inativação e configuração de **% de sinal por serviço**.
-- **Horários & Bloqueios**: configuração de expediente semanal, intervalo da grade e bloqueios/folgas (dia inteiro ou faixa horária).
-- **Pix & Studio**: gestão da chave Pix, nome/cidade do recebedor, WhatsApp, endereço e prazo de cancelamento.
+- **Agendamento público (`/`):** seleção múltipla de serviços, consulta de disponibilidade em tempo real, aceite da política de cancelamento, geração automática do Pix Copia e Cola (CRC16-CCITT) com o valor exato do sinal e envio do comprovante pelo WhatsApp.
+- **Painel administrativo (`/admin`):** agenda por dia ou 7 dias com confirmação de sinal/conclusão/cancelamento, lista de lembretes para o dia seguinte em 1 clique no WhatsApp, catálogo de serviços com % de sinal individual, expediente semanal, bloqueios/folgas e configurações de Pix.
 
-## 🧱 Arquitetura e Segurança
+## Arquitetura e segurança
 
-- **Front-end**: React 19, TypeScript, Vite, Tailwind CSS v4, React Router e Lucide Icons.
-- **Back-end / Banco**: Supabase (PostgreSQL + Auth + RLS + RPCs `SECURITY DEFINER`).
-- **Isolamento de PII (Row Level Security)**:
-  - Clientes não autenticados (`anon`) **não** têm permissão de `SELECT` na tabela `appointments` nem em `blocked_slots`.
-  - A disponibilidade é consultada exclusivamente via RPC `get_busy_intervals(p_date)`, que expõe apenas janelas ocupadas (`start_time`, `end_time`, `all_day`), sem nome ou telefone de terceiros.
-  - A criação de agendamentos passa pela RPC `create_public_appointment(...)`, que recalcula duração, preço e sinal no servidor a partir da tabela `services` e usa `pg_advisory_xact_lock` por data para impedir agendamentos duplicados concorrentes.
+- **Stack:** React 19, TypeScript, Vite, Tailwind CSS v4, Supabase (PostgreSQL + Auth + RLS) e Vercel.
+- **Isolamento de schema e PII:** todas as tabelas vivem no schema `studio_dinha` com controle de acesso por `studio_dinha.admin_users`. Clientes anônimos não têm `SELECT` em `appointments` nem `blocked_slots`.
+- **Concorrência e integridade no servidor:** a disponibilidade vem da RPC `get_busy_intervals(p_date)` e as reservas passam por `create_public_appointment(...)` (`SECURITY DEFINER`), que valida expediente/pausa no fuso `America/Sao_Paulo`, recalcula duração/preço/sinal no banco, aplica `pg_advisory_xact_lock` por data contra reservas simultâneas e expira bloqueios de pré-reservas não pagas após 60 minutos.
 
-## 📁 Estrutura do Projeto
+## Rodando localmente
 
-```text
-├── public/
-│   └── logo.jpg                           # Identidade visual do Studio Dinha Aquino
-├── supabase/
-│   ├── migrations/
-│   │   └── 20261130000000_initial_schema.sql  # Tabelas, RLS e RPCs seguras
-│   └── seed.sql                           # Configurações iniciais e serviços de exemplo
-└── src/
-    ├── components/
-    │   ├── admin/                         # Login e abas do painel /admin
-    │   ├── booking/                       # Etapas do fluxo público de agendamento
-    │   └── ui/                            # Componentes base reutilizáveis
-    ├── lib/                               # Regras de domínio (slots, Pix EMV, WhatsApp) + testes
-    ├── pages/                             # Containers das rotas / e /admin
-    └── types/                             # Tipagem TypeScript alinhada ao schema SQL
-```
+Requer **Node.js 20+** e um projeto no [Supabase](https://supabase.com).
 
-## 🚀 Como executar localmente
-
-### 1. Pré-requisitos
-- Node.js 20+
-- Uma conta e projeto criado no [Supabase](https://supabase.com)
-
-### 2. Instalar dependências
 ```bash
 npm install
+cp .env.example .env   # preencha VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY
+npm run dev
 ```
 
-### 3. Configurar o banco no Supabase
-1. No SQL Editor do Supabase, execute as migrations em ordem (`supabase/migrations/20261130000000_initial_schema.sql` e `supabase/migrations/20261130120000_harden_scheduling_rls.sql`).
+No Supabase:
+1. Execute as migrations em `supabase/migrations/` em ordem cronológica (e opcionalmente `supabase/seed.sql`).
 2. Em **Settings → API → Exposed schemas**, adicione `studio_dinha`.
-3. *(Opcional)* Execute [`supabase/seed.sql`](supabase/seed.sql) para popular configurações iniciais e serviços de exemplo.
-4. Em **Authentication → Users**, crie o usuário administrador (e-mail e senha) e autorize o `id` dele na tabela `studio_dinha.admin_users`:
-   ```sql
-   insert into studio_dinha.admin_users (user_id) values ('SEU-USER-UUID');
-   ```
+3. Crie a conta administradora em **Authentication → Users** e autorize o `id` em `studio_dinha.admin_users`:
 
-### 4. Configurar variáveis de ambiente
-```bash
-cp .env.example .env
-```
-Preencha `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` com as chaves do seu projeto Supabase.
-
-### 5. Rodar a aplicação e testes
-```bash
-npm run dev      # Servidor local de desenvolvimento
-npm test         # Testes unitários (Vitest)
-npm run lint     # Verificação ESLint
-npm run build    # Type-check + build de produção
+```sql
+insert into studio_dinha.admin_users (user_id) values ('SEU-USER-UUID');
 ```
 
-## 🎨 Identidade Visual
+## Scripts
 
-| Papel | Hex |
-| :--- | :--- |
-| Fundo | `#F5EFE8` |
-| Cards | `#FAF7F3` / `#FFFFFF` |
-| Primária (Vinho) | `#521D38` |
-| Rosé Gold | `#C58E7A` |
-| Malva | `#965567` |
+```bash
+npm run dev     # servidor de desenvolvimento
+npm test        # testes unitários (Vitest)
+npm run lint    # verificação ESLint
+npm run build   # type-check + build de produção
+```
 
-## 📄 Licença
+---
 
-Projeto desenvolvido por **João Aquino** (`@joaoaquino-dev`).
+Desenvolvido por [João Aquino](https://github.com/joaoaquino-dev).
