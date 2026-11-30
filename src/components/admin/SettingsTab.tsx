@@ -1,6 +1,7 @@
 import { Save } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { cleanDigits } from '../../lib/format';
+import { normalizePixKey } from '../../lib/pix';
 import { supabase } from '../../lib/supabase';
 import type { StudioSettings } from '../../types/studio';
 import { Button } from '../ui/Button';
@@ -10,14 +11,11 @@ interface SettingsTabProps {
   onSettingsUpdated: (next: StudioSettings) => void;
 }
 
-const fieldClass =
-  'min-h-12 w-full rounded-xl border border-studio-border bg-studio-card px-3.5 text-sm text-studio-ink transition-[background-color,border-color] duration-150 focus-visible:border-studio-primary focus-visible:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-studio-primary/20';
+const fieldClass = 'studio-input min-h-12 px-3.5';
 
 export function SettingsTab({ settings, onSettingsUpdated }: SettingsTabProps) {
   const [form, setForm] = useState({
     studio_name: settings.studio_name,
-    professional_name: settings.professional_name,
-    subtitle: settings.subtitle,
     address: settings.address,
     whatsapp_number: settings.whatsapp_number,
     pix_key: settings.pix_key,
@@ -33,18 +31,21 @@ export function SettingsTab({ settings, onSettingsUpdated }: SettingsTabProps) {
     setSaving(true);
     setFeedback(null);
 
+    const parsedHours = Number(form.cancellation_hours);
+    const cancellationHours =
+      Number.isFinite(parsedHours) && parsedHours >= 0 ? Math.floor(parsedHours) : 48;
+    const normalizedPixKey = normalizePixKey(form.pix_key);
+
     const { data, error } = await supabase
       .from('studio_settings')
       .update({
         studio_name: form.studio_name.trim(),
-        professional_name: form.professional_name.trim(),
-        subtitle: form.subtitle.trim(),
         address: form.address.trim(),
         whatsapp_number: cleanDigits(form.whatsapp_number),
-        pix_key: form.pix_key.trim(),
+        pix_key: normalizedPixKey,
         pix_recipient_name: form.pix_recipient_name.trim(),
         pix_city: form.pix_city.trim().toUpperCase(),
-        cancellation_hours: Number(form.cancellation_hours) || 48,
+        cancellation_hours: cancellationHours,
       })
       .eq('id', 1)
       .select()
@@ -57,6 +58,11 @@ export function SettingsTab({ settings, onSettingsUpdated }: SettingsTabProps) {
       return;
     }
 
+    setForm((prev) => ({
+      ...prev,
+      pix_key: normalizedPixKey,
+      cancellation_hours: cancellationHours,
+    }));
     onSettingsUpdated(data as StudioSettings);
     setFeedback({ type: 'ok', text: 'Configurações salvas.' });
     setTimeout(() => setFeedback(null), 3000);

@@ -1,5 +1,5 @@
 import { ArrowLeft, Check, ChevronRight, Lock, RefreshCw } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ConfirmStep } from '../components/booking/ConfirmStep';
 import { DateTimeStep } from '../components/booking/DateTimeStep';
@@ -7,7 +7,14 @@ import { PixSuccessStep } from '../components/booking/PixSuccessStep';
 import { ServiceStep } from '../components/booking/ServiceStep';
 import { Button } from '../components/ui/Button';
 import { StudioLogo } from '../components/ui/StudioLogo';
-import { addDays, cleanDigits, formatBRL, formatDuration, getDayKey, toISODate } from '../lib/format';
+import {
+  addDays,
+  cleanDigits,
+  formatBRL,
+  formatDuration,
+  getDayKey,
+  getStudioTodayISO,
+} from '../lib/format';
 import { calculateServicesSummary, generateAvailableSlots } from '../lib/scheduling';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import type {
@@ -32,7 +39,7 @@ const STEP_ORDER: Record<Exclude<Step, 'success'>, number> = {
 };
 
 function findFirstEnabledDate(settings: StudioSettings): string {
-  const today = toISODate(new Date());
+  const today = getStudioTodayISO();
   for (let i = 0; i < 30; i++) {
     const candidate = addDays(today, i);
     if (settings.business_hours[getDayKey(candidate)]?.enabled) {
@@ -50,11 +57,12 @@ export function BookingPage() {
 
   const [step, setStep] = useState<Step>('services');
   const [selectedServiceIds, setSelectedServiceIds] = useState<string[]>([]);
-  const [selectedDate, setSelectedDate] = useState<string>(toISODate(new Date()));
+  const [selectedDate, setSelectedDate] = useState<string>(() => getStudioTodayISO());
   const [selectedTime, setSelectedTime] = useState<string>('');
   const [busyIntervals, setBusyIntervals] = useState<BusyInterval[]>([]);
   const [loadingSlots, setLoadingSlots] = useState(false);
   const [slotsError, setSlotsError] = useState(false);
+  const slotsReqIdRef = useRef(0);
 
   const [clientName, setClientName] = useState('');
   const [clientWhatsapp, setClientWhatsapp] = useState('');
@@ -83,16 +91,13 @@ export function BookingPage() {
         .order('name', { ascending: true }),
     ]);
 
-    if (settingsRes.error || !settingsRes.data) {
+    if (settingsRes.error || !settingsRes.data || servicesRes.error) {
       setInitError('Não foi possível carregar a agenda agora. Tente novamente em instantes.');
     } else {
       const loadedSettings = settingsRes.data as StudioSettings;
       setSettings(loadedSettings);
       setSelectedDate(findFirstEnabledDate(loadedSettings));
-    }
-
-    if (!servicesRes.error && servicesRes.data) {
-      setServices(servicesRes.data as Service[]);
+      setServices((servicesRes.data as Service[]) || []);
     }
 
     setLoadingInit(false);
@@ -104,11 +109,13 @@ export function BookingPage() {
 
   const loadBusySlots = useCallback(async (dateISO: string) => {
     if (!isSupabaseConfigured || !dateISO) return;
+    const reqId = ++slotsReqIdRef.current;
     setLoadingSlots(true);
     setSlotsError(false);
     const { data, error } = await supabase.rpc('get_busy_intervals', {
       p_date: dateISO,
     });
+    if (reqId !== slotsReqIdRef.current) return;
     if (error) {
       setSlotsError(true);
       setBusyIntervals([]);

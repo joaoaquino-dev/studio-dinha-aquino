@@ -13,19 +13,21 @@ import {
   formatDateBR,
   formatPhoneInput,
   formatWeekdayShort,
+  getStudioTodayISO,
   shortTime,
-  toISODate,
 } from '../../lib/format';
 import { supabase } from '../../lib/supabase';
 import { buildWhatsAppUrl } from '../../lib/whatsapp';
 import { STATUS_META, type Appointment, type AppointmentStatus } from '../../types/studio';
 import { Button } from '../ui/Button';
+import { InlineConfirm } from '../ui/InlineConfirm';
 
 export function AgendaTab() {
   const [viewMode, setViewMode] = useState<'day' | 'week'>('day');
-  const [anchorDate, setAnchorDate] = useState<string>(toISODate(new Date()));
+  const [anchorDate, setAnchorDate] = useState<string>(() => getStudioTodayISO());
   const [appointments, setAppointments] = useState<Appointment[]>([]);
   const [loading, setLoading] = useState(true);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
   const [confirmCancelId, setConfirmCancelId] = useState<string | null>(null);
 
@@ -33,6 +35,7 @@ export function AgendaTab() {
 
   const loadAppointments = useCallback(async () => {
     setLoading(true);
+    setErrorMsg(null);
     const { data, error } = await supabase
       .from('appointments')
       .select('*')
@@ -41,7 +44,9 @@ export function AgendaTab() {
       .order('appointment_date', { ascending: true })
       .order('start_time', { ascending: true });
 
-    if (!error && data) {
+    if (error) {
+      setErrorMsg('Não foi possível carregar a agenda. Verifique sua conexão.');
+    } else if (data) {
       setAppointments(data as Appointment[]);
     }
     setLoading(false);
@@ -53,8 +58,11 @@ export function AgendaTab() {
 
   async function updateStatus(id: string, status: AppointmentStatus) {
     setUpdatingId(id);
+    setErrorMsg(null);
     const { error } = await supabase.from('appointments').update({ status }).eq('id', id);
-    if (!error) {
+    if (error) {
+      setErrorMsg('Não foi possível atualizar o status agora. Tente novamente.');
+    } else {
       setAppointments((prev) =>
         prev.map((item) => (item.id === id ? { ...item, status } : item)),
       );
@@ -126,7 +134,7 @@ export function AgendaTab() {
 
             <button
               type="button"
-              onClick={() => setAnchorDate(toISODate(new Date()))}
+              onClick={() => setAnchorDate(getStudioTodayISO())}
               className="min-h-11 rounded-xl border border-studio-border bg-white px-3 text-xs font-semibold text-studio-primary transition-[border-color,background-color] duration-150 hover:border-studio-rose/70 hover:bg-studio-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-studio-primary/35"
             >
               Hoje
@@ -155,6 +163,15 @@ export function AgendaTab() {
           </div>
         </div>
       </div>
+
+      {errorMsg && (
+        <p
+          role="alert"
+          className="rounded-xl border border-[#F0CCD4] bg-[#FDF0F2] px-3.5 py-2.5 text-xs font-medium text-[#9A2E44]"
+        >
+          {errorMsg}
+        </p>
+      )}
 
       {loading ? (
         <div className="space-y-2.5" aria-busy="true">
@@ -272,25 +289,12 @@ export function AgendaTab() {
 
                   {apt.status !== 'cancelled' && apt.status !== 'completed' && (
                     isConfirmingCancel ? (
-                      <div className="flex items-center gap-1.5">
-                        <Button
-                          type="button"
-                          variant="danger"
-                          loading={isBusy}
-                          onClick={() => updateStatus(apt.id, 'cancelled')}
-                          className="px-3 text-xs"
-                        >
-                          Confirmar cancelamento
-                        </Button>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          onClick={() => setConfirmCancelId(null)}
-                          className="px-2.5 text-xs"
-                        >
-                          Voltar
-                        </Button>
-                      </div>
+                      <InlineConfirm
+                        confirmLabel="Confirmar cancelamento"
+                        loading={isBusy}
+                        onConfirm={() => updateStatus(apt.id, 'cancelled')}
+                        onCancel={() => setConfirmCancelId(null)}
+                      />
                     ) : (
                       <Button
                         type="button"

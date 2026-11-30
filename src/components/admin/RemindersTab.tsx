@@ -5,8 +5,8 @@ import {
   formatDateBR,
   formatPhoneInput,
   formatWeekdayShort,
+  getStudioTodayISO,
   shortTime,
-  toISODate,
 } from '../../lib/format';
 import { supabase } from '../../lib/supabase';
 import { buildTomorrowReminderMessage, buildWhatsAppUrl } from '../../lib/whatsapp';
@@ -16,16 +16,29 @@ interface RemindersTabProps {
   settings: StudioSettings;
 }
 
+function readSentIds(storageKey: string): string[] {
+  try {
+    const raw = localStorage.getItem(storageKey);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed.filter((v): v is string => typeof v === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
 export function RemindersTab({ settings }: RemindersTabProps) {
-  const tomorrowISO = addDays(toISODate(new Date()), 1);
+  const tomorrowISO = addDays(getStudioTodayISO(), 1);
+  const storageKey = `studio_dinha_reminders_${tomorrowISO}`;
   const [appointments, setAppointments] = useState<Appointment[]>([]);
   const [loading, setLoading] = useState(true);
-  const [sentIds, setSentIds] = useState<string[]>([]);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [sentIds, setSentIds] = useState<string[]>(() => readSentIds(storageKey));
 
   useEffect(() => {
     let cancelled = false;
     async function loadTomorrow() {
       setLoading(true);
+      setErrorMsg(null);
       const { data, error } = await supabase
         .from('appointments')
         .select('*')
@@ -34,7 +47,12 @@ export function RemindersTab({ settings }: RemindersTabProps) {
         .order('start_time', { ascending: true });
 
       if (!cancelled) {
-        setAppointments(!error && data ? (data as Appointment[]) : []);
+        if (error) {
+          setErrorMsg('Não foi possível carregar os lembretes de amanhã.');
+          setAppointments([]);
+        } else {
+          setAppointments((data as Appointment[]) || []);
+        }
         setLoading(false);
       }
     }
@@ -46,7 +64,16 @@ export function RemindersTab({ settings }: RemindersTabProps) {
   }, [tomorrowISO]);
 
   function markSent(id: string) {
-    setSentIds((prev) => (prev.includes(id) ? prev : [...prev, id]));
+    setSentIds((prev) => {
+      if (prev.includes(id)) return prev;
+      const next = [...prev, id];
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(next));
+      } catch {
+        // localStorage indisponível em modo privado restrito
+      }
+      return next;
+    });
   }
 
   return (
@@ -61,6 +88,15 @@ export function RemindersTab({ settings }: RemindersTabProps) {
           {appointments.length === 1 ? 'cliente agendada' : 'clientes agendadas'}
         </p>
       </div>
+
+      {errorMsg && (
+        <p
+          role="alert"
+          className="rounded-xl border border-[#F0CCD4] bg-[#FDF0F2] px-3.5 py-2.5 text-xs font-medium text-[#9A2E44]"
+        >
+          {errorMsg}
+        </p>
+      )}
 
       {loading ? (
         <div className="space-y-2.5" aria-busy="true">

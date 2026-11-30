@@ -1,5 +1,5 @@
 import type { BusinessHoursMap, BusyInterval, Service } from '../types/studio';
-import { getDayKey, toISODate } from './format';
+import { getDayKey, getStudioNow } from './format';
 
 export interface ServicesSummary {
   totalDurationMinutes: number;
@@ -73,8 +73,11 @@ export function generateAvailableSlots(params: {
     end: timeToMinutes(b.end_time),
   }));
 
-  const isToday = dateISO === toISODate(now);
-  const minAllowedStart = isToday ? now.getHours() * 60 + now.getMinutes() + 15 : -1;
+  const { dateISO: todayISO, minutesOfDay } = getStudioNow(now);
+  if (dateISO < todayISO) return [];
+
+  const isToday = dateISO === todayISO;
+  const minAllowedStart = isToday ? minutesOfDay + 15 : -1;
 
   const step = Math.max(15, intervalMinutes || 30);
   const slots: string[] = [];

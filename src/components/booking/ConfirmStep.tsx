@@ -123,10 +123,11 @@ export function ConfirmStep({
             type="text"
             required
             autoComplete="name"
-            placeholder="Ex.: Maria Silva…"
+            maxLength={120}
+            placeholder="Ex.: Maria Silva"
             value={clientName}
             onChange={(e) => onChangeName(e.target.value)}
-            className="min-h-12 w-full rounded-xl border border-studio-border bg-studio-card px-3.5 text-sm text-studio-ink transition-[background-color,border-color] duration-150 placeholder:text-studio-muted/70 focus-visible:border-studio-primary focus-visible:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-studio-primary/20"
+            className="studio-input min-h-12 px-3.5"
           />
         </div>
 
@@ -144,10 +145,10 @@ export function ConfirmStep({
             inputMode="tel"
             required
             autoComplete="tel"
-            placeholder="(61) 99999-9999…"
+            placeholder="(61) 99999-9999"
             value={clientWhatsapp}
             onChange={(e) => onChangeWhatsapp(formatPhoneInput(e.target.value))}
-            className="min-h-12 w-full rounded-xl border border-studio-border bg-studio-card px-3.5 text-sm text-studio-ink tabular-nums transition-[background-color,border-color] duration-150 placeholder:text-studio-muted/70 focus-visible:border-studio-primary focus-visible:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-studio-primary/20"
+            className="studio-input min-h-12 px-3.5 tabular-nums"
           />
         </div>
 
@@ -160,10 +161,11 @@ export function ConfirmStep({
             name="notes"
             type="text"
             autoComplete="off"
-            placeholder="Alergia, preferência ou recado…"
+            maxLength={500}
+            placeholder="Alergia, preferência ou recado"
             value={notes}
             onChange={(e) => onChangeNotes(e.target.value)}
-            className="min-h-12 w-full rounded-xl border border-studio-border bg-studio-card px-3.5 text-sm text-studio-ink transition-[background-color,border-color] duration-150 placeholder:text-studio-muted/70 focus-visible:border-studio-primary focus-visible:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-studio-primary/20"
+            className="studio-input min-h-12 px-3.5"
           />
         </div>
       </section>
@@ -174,15 +176,28 @@ export function ConfirmStep({
             Política de sinal e cancelamento
           </p>
           <p className="mt-1 text-xs leading-relaxed text-studio-muted">
-            A vaga é garantida após o pagamento do sinal via Pix (
-            <strong className="font-semibold text-studio-ink tabular-nums">
-              {formatBRL(summary.totalDepositCents)}
-            </strong>
-            ) e envio do comprovante no WhatsApp. Cancelamentos ou reagendamentos com menos de{' '}
-            <strong className="font-semibold text-studio-ink">
-              {cancellationHours}h de antecedência
-            </strong>{' '}
-            não possuem estorno do sinal.
+            {summary.totalDepositCents > 0 ? (
+              <>
+                A vaga é garantida após o pagamento do sinal via Pix (
+                <strong className="font-semibold text-studio-ink tabular-nums">
+                  {formatBRL(summary.totalDepositCents)}
+                </strong>
+                ) e envio do comprovante no WhatsApp. Cancelamentos ou reagendamentos com menos de{' '}
+                <strong className="font-semibold text-studio-ink">
+                  {cancellationHours}h de antecedência
+                </strong>{' '}
+                não possuem estorno do sinal.
+              </>
+            ) : (
+              <>
+                Este atendimento não exige sinal antecipado. Em caso de imprevisto, avise pelo
+                WhatsApp com pelo menos{' '}
+                <strong className="font-semibold text-studio-ink">
+                  {cancellationHours}h de antecedência
+                </strong>
+                .
+              </>
+            )}
           </p>
         </div>
 

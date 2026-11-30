@@ -20,6 +20,34 @@ export function shortTime(time: string): string {
   return time.slice(0, 5);
 }
 
+export const STUDIO_TIMEZONE = 'America/Sao_Paulo';
+
+const studioPartsFormatter = new Intl.DateTimeFormat('en-CA', {
+  timeZone: STUDIO_TIMEZONE,
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+});
+
+export function getStudioNow(now: Date = new Date()): { dateISO: string; minutesOfDay: number } {
+  const parts = studioPartsFormatter.formatToParts(now);
+  const get = (type: Intl.DateTimeFormatPartTypes) =>
+    parts.find((p) => p.type === type)?.value || '00';
+  const hour = Number(get('hour')) % 24;
+  const minute = Number(get('minute'));
+  return {
+    dateISO: `${get('year')}-${get('month')}-${get('day')}`,
+    minutesOfDay: hour * 60 + minute,
+  };
+}
+
+export function getStudioTodayISO(now: Date = new Date()): string {
+  return getStudioNow(now).dateISO;
+}
+
 export function toISODate(date: Date): string {
   const y = date.getFullYear();
   const m = String(date.getMonth() + 1).padStart(2, '0');
@@ -69,11 +97,35 @@ export function normalizeBrazilPhone(raw: string): string {
 }
 
 export function formatPhoneInput(raw: string): string {
-  const digits = cleanDigits(raw).slice(0, 11);
+  let digits = cleanDigits(raw);
+  if (digits.length > 11 && digits.startsWith('55')) {
+    digits = digits.slice(2);
+  }
+  digits = digits.slice(0, 11);
   if (digits.length <= 2) return digits;
   if (digits.length <= 6) return `(${digits.slice(0, 2)}) ${digits.slice(2)}`;
   if (digits.length <= 10) {
     return `(${digits.slice(0, 2)}) ${digits.slice(2, 6)}-${digits.slice(6)}`;
   }
   return `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}`;
+}
+
+export function parseReaisToCents(raw: string): number {
+  const cleaned = raw.trim().replace(/[^\d.,]/g, '');
+  if (!cleaned) return 0;
+
+  let normalized: string;
+  if (cleaned.includes(',')) {
+    normalized = cleaned.replace(/\./g, '').replace(',', '.');
+  } else {
+    const dotParts = cleaned.split('.');
+    if (dotParts.length === 2 && dotParts[1].length <= 2) {
+      normalized = cleaned;
+    } else {
+      normalized = cleaned.replace(/\./g, '');
+    }
+  }
+
+  const value = Number.parseFloat(normalized);
+  return Number.isFinite(value) && value >= 0 ? Math.round(value * 100) : 0;
 }

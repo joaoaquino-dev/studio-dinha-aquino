@@ -6,7 +6,7 @@ import {
   formatMonthShort,
   formatWeekdayShort,
   getDayKey,
-  toISODate,
+  getStudioTodayISO,
 } from '../../lib/format';
 import type { BusinessHoursMap } from '../../types/studio';
 import { Button } from '../ui/Button';
@@ -47,7 +47,7 @@ export function DateTimeStep({
   onSelectDate,
   onSelectTime,
 }: DateTimeStepProps) {
-  const todayISO = toISODate(new Date());
+  const todayISO = getStudioTodayISO();
   const tomorrowISO = addDays(todayISO, 1);
   const days = useMemo(
     () => Array.from({ length: 30 }, (_, idx) => addDays(todayISO, idx)),
