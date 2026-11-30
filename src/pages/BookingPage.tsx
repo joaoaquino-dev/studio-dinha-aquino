@@ -32,10 +32,11 @@ const STEP_LABELS: { key: Exclude<Step, 'success'>; label: string; short: string
   { key: 'confirm', label: 'Confirmar', short: '03' },
 ];
 
-const STEP_ORDER: Record<Exclude<Step, 'success'>, number> = {
+const STEP_ORDER: Record<Step, number> = {
   services: 0,
   datetime: 1,
   confirm: 2,
+  success: 3,
 };
 
 function findFirstEnabledDate(settings: StudioSettings): string {
@@ -56,6 +57,7 @@ export function BookingPage() {
   const [initError, setInitError] = useState<string | null>(null);
 
   const [step, setStep] = useState<Step>('services');
+  const [direction, setDirection] = useState<'forward' | 'backward'>('forward');
   const [selectedServiceIds, setSelectedServiceIds] = useState<string[]>([]);
   const [selectedDate, setSelectedDate] = useState<string>(() => getStudioTodayISO());
   const [selectedTime, setSelectedTime] = useState<string>('');
@@ -132,6 +134,7 @@ export function BookingPage() {
 
   function goToStep(next: Step) {
     setSubmitError(null);
+    setDirection(STEP_ORDER[next] >= STEP_ORDER[step] ? 'forward' : 'backward');
     setStep(next);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -236,39 +239,42 @@ export function BookingPage() {
     );
   }
 
-  const currentStepIndex = step === 'success' ? 3 : STEP_ORDER[step];
+  const currentStepIndex = STEP_ORDER[step];
   const hasSelection = selectedServices.length > 0;
+  const progressScale = step === 'services' ? 0.3333 : step === 'datetime' ? 0.6666 : 1;
+  const stepAnimClass =
+    direction === 'forward' ? 'animate-step-forward' : 'animate-step-backward';
 
   return (
     <div className="min-h-screen bg-studio-bg pb-36">
-      <header className="editorial-wine-surface relative overflow-hidden text-white">
+      <header className="bg-studio-bg">
         {step === 'services' ? (
-          <div className="mx-auto max-w-lg px-5 pt-9 pb-8 text-center">
-            <div className="animate-hero-1 flex flex-col items-center">
-              <StudioLogo size="lg" tone="dark" />
-              <p className="mt-4 text-[10px] font-semibold tracking-[0.26em] text-studio-rose-soft uppercase">
-                Ateliê de Beleza · Agendamento Online
+          <div className="mx-auto max-w-lg px-5 pt-9 pb-7">
+            <div className="animate-hero-1 flex items-center justify-between gap-4">
+              <p className="text-[10px] font-semibold tracking-[0.24em] text-studio-mauve-deep uppercase">
+                Ateliê de Beleza · Reserva Online
               </p>
+              <StudioLogo size="sm" tone="light" />
             </div>
 
-            <div className="animate-hero-2 mt-2.5">
+            <div className="animate-hero-2 mt-5">
               <h1
                 translate="no"
-                className="font-display text-[42px] font-medium leading-[0.95] tracking-tight text-white sm:text-[48px]"
+                className="font-display text-[42px] font-medium leading-[0.94] tracking-tight text-studio-primary sm:text-[50px]"
               >
                 {settings?.studio_name || 'Studio Dinha Aquino'}
               </h1>
-              <p className="mt-2 font-display text-lg italic text-studio-rose-soft">
+              <p className="mt-2 font-display text-xl italic text-studio-mauve-deep">
                 {settings?.subtitle || 'Beleza & Estética'}
               </p>
             </div>
 
             <div
               aria-hidden="true"
-              className="animate-hairline mx-auto my-4 h-px w-20 bg-studio-rose/55"
+              className="animate-hairline mt-5 h-px w-full bg-gradient-to-r from-studio-rose/70 via-studio-border to-transparent"
             />
 
-            <p className="animate-hero-3 text-xs text-white/75">
+            <p className="animate-hero-3 mt-3.5 text-xs text-studio-muted">
               <span>Com {settings?.professional_name || 'Dinha Aquino'}</span>
               {settings?.address && (
                 <>
@@ -281,28 +287,26 @@ export function BookingPage() {
             </p>
           </div>
         ) : (
-          <div className="mx-auto flex max-w-lg items-center gap-3 px-4 py-3.5">
-            <StudioLogo size="sm" tone="dark" />
+          <div className="mx-auto flex max-w-lg items-center gap-3 px-5 py-4">
+            <StudioLogo size="sm" tone="light" />
             <div className="min-w-0 flex-1">
               <p
                 translate="no"
-                className="truncate font-display text-2xl font-medium leading-none text-white"
+                className="truncate font-display text-2xl font-semibold leading-none text-studio-primary"
               >
                 {settings?.studio_name || 'Studio Dinha Aquino'}
               </p>
-              <p className="mt-1 truncate text-[11px] text-studio-rose-soft">
+              <p className="mt-1 truncate text-[11px] text-studio-muted">
                 {settings?.professional_name || 'Dinha Aquino'}
                 {settings?.address ? ` · ${settings.address}` : ''}
               </p>
             </div>
           </div>
         )}
-
-        <div aria-hidden="true" className="h-px w-full bg-studio-rose/35" />
       </header>
 
       {step !== 'success' && (
-        <div className="sticky top-0 z-10 border-b border-studio-border bg-studio-card/95 backdrop-blur-md">
+        <div className="sticky top-0 z-10 border-y border-studio-border/80 bg-studio-bg/90 backdrop-blur-xl">
           <nav
             aria-label="Etapas do agendamento"
             className="mx-auto grid max-w-lg grid-cols-3 px-4"
@@ -319,17 +323,17 @@ export function BookingPage() {
                   disabled={!canNavigate}
                   aria-current={isActive ? 'step' : undefined}
                   onClick={() => canNavigate && goToStep(item.key)}
-                  className={`relative flex min-h-12 items-center justify-center gap-1.5 px-1 text-xs font-semibold transition-[color] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-studio-primary/35 ${
+                  className={`flex min-h-12 items-center justify-center gap-1.5 px-1 text-xs font-semibold transition-[color] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-studio-primary/35 ${
                     isActive
                       ? 'text-studio-primary'
                       : isDone
                         ? 'text-studio-ink hover:text-studio-primary'
-                        : 'cursor-default text-studio-muted/65'
+                        : 'cursor-default text-studio-muted/60'
                   }`}
                 >
                   <span
                     aria-hidden="true"
-                    className={`flex h-5 w-5 items-center justify-center rounded-full text-[10px] tabular-nums ${
+                    className={`flex h-5 w-5 items-center justify-center rounded-full text-[10px] tabular-nums transition-[background-color,color] duration-200 ${
                       isActive
                         ? 'bg-studio-primary text-white'
                         : isDone
@@ -340,34 +344,43 @@ export function BookingPage() {
                     {isDone ? <Check className="h-3 w-3" /> : item.short}
                   </span>
                   <span className="truncate">{item.label}</span>
-                  {isActive && (
-                    <span
-                      aria-hidden="true"
-                      className="absolute inset-x-3 bottom-0 h-[2px] rounded-full bg-studio-primary"
-                    />
-                  )}
                 </button>
               );
             })}
           </nav>
+
+          <div aria-hidden="true" className="h-[2px] w-full bg-studio-border/60">
+            <div
+              className="h-full origin-left bg-studio-primary transition-transform duration-300 ease-out"
+              style={{ transform: `scaleX(${progressScale})` }}
+            />
+          </div>
         </div>
       )}
 
-      <main className="mx-auto max-w-lg px-4 pt-6">
+      <main className="mx-auto max-w-lg px-5 pt-7">
         {loadingInit ? (
-          <div className="space-y-3" aria-busy="true" aria-label="Carregando serviços">
-            <div className="h-8 w-56 animate-pulse rounded-lg bg-studio-border/60" />
-            {Array.from({ length: 4 }).map((_, i) => (
-              <div
-                key={i}
-                className="h-24 animate-pulse rounded-2xl border border-studio-border/70 bg-white"
-              />
-            ))}
+          <div className="space-y-4" aria-busy="true" aria-label="Carregando procedimentos">
+            <div className="skeleton-shimmer h-7 w-44 rounded-lg" />
+            <div className="overflow-hidden rounded-3xl border border-studio-border/70 bg-white">
+              {Array.from({ length: 4 }).map((_, i) => (
+                <div
+                  key={i}
+                  className="flex items-center justify-between gap-4 border-b border-studio-border/50 px-5 py-5 last:border-b-0"
+                >
+                  <div className="flex-1 space-y-2">
+                    <div className="skeleton-shimmer h-4 w-3/5 rounded-md" />
+                    <div className="skeleton-shimmer h-3 w-2/5 rounded-md" />
+                  </div>
+                  <div className="skeleton-shimmer h-8 w-16 rounded-full" />
+                </div>
+              ))}
+            </div>
           </div>
         ) : initError || !settings ? (
           <div
             role="alert"
-            className="rounded-2xl border border-studio-border bg-white p-6 text-center"
+            className="rounded-3xl border border-studio-border bg-white p-7 text-center"
           >
             <p className="font-display text-2xl font-semibold text-studio-primary">
               Agenda temporariamente indisponível
@@ -375,12 +388,12 @@ export function BookingPage() {
             <p className="mt-1.5 text-xs text-studio-muted">
               {initError || 'Verifique sua conexão e tente novamente.'}
             </p>
-            <Button type="button" variant="outline" onClick={loadInitial} className="mt-4">
+            <Button type="button" variant="outline" onClick={loadInitial} className="mt-5">
               <RefreshCw aria-hidden="true" className="h-4 w-4" /> Tentar novamente
             </Button>
           </div>
         ) : (
-          <div key={step} className="animate-step-enter">
+          <div key={step} className={stepAnimClass}>
             {step === 'services' && (
               <ServiceStep
                 services={services}
@@ -397,6 +410,9 @@ export function BookingPage() {
                 availableSlots={availableSlots}
                 loadingSlots={loadingSlots}
                 slotsError={slotsError}
+                selectedServicesLabel={selectedServices.map((s) => s.name).join(' · ')}
+                totalDurationMinutes={summary.totalDurationMinutes}
+                onChangeServices={() => goToStep('services')}
                 onRetrySlots={() => loadBusySlots(selectedDate)}
                 onSelectDate={handleSelectDate}
                 onSelectTime={setSelectedTime}
@@ -443,8 +459,8 @@ export function BookingPage() {
           </div>
         )}
 
-        <footer className="mt-12 flex flex-col items-center gap-2 pb-4 text-center">
-          <div aria-hidden="true" className="h-px w-12 bg-studio-rose/45" />
+        <footer className="mt-14 flex flex-col items-center gap-2 pb-4 text-center">
+          <div aria-hidden="true" className="h-px w-10 bg-studio-rose/45" />
           <Link
             to="/admin"
             className="inline-flex min-h-11 items-center gap-1.5 rounded-xl px-3 text-xs font-medium text-studio-muted transition-[color] duration-150 hover:text-studio-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-studio-primary/35"
@@ -456,12 +472,12 @@ export function BookingPage() {
       </main>
 
       {step !== 'success' && !loadingInit && settings && (
-        <div className="pointer-events-none fixed inset-x-0 bottom-0 z-20 px-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
+        <div className="pointer-events-none fixed inset-x-0 bottom-0 z-20 px-4 pb-[calc(0.85rem+env(safe-area-inset-bottom))]">
           <div
-            className={`pointer-events-auto mx-auto flex max-w-lg items-center gap-3 rounded-2xl border px-3.5 py-3 transition-[background-color,border-color,box-shadow] duration-200 ${
+            className={`pointer-events-auto mx-auto flex max-w-lg items-center gap-3 rounded-2xl border px-4 py-3 transition-[background-color,border-color,box-shadow,transform] duration-200 ${
               hasSelection
-                ? 'editorial-wine-surface border-studio-rose/35 text-white shadow-[0_14px_34px_rgba(46,13,30,0.32)]'
-                : 'border-studio-border bg-studio-card/95 text-studio-ink backdrop-blur-md shadow-[0_8px_24px_rgba(43,23,34,0.08)]'
+                ? 'border-studio-rose/35 bg-[#521D38]/95 text-white backdrop-blur-xl shadow-[0_18px_40px_rgba(46,13,30,0.3)]'
+                : 'border-studio-border/90 bg-studio-card/95 text-studio-ink backdrop-blur-xl shadow-[0_10px_28px_rgba(36,20,29,0.08)]'
             }`}
           >
             {step !== 'services' && (
@@ -469,7 +485,7 @@ export function BookingPage() {
                 type="button"
                 onClick={() => goToStep(step === 'confirm' ? 'datetime' : 'services')}
                 aria-label="Voltar etapa anterior"
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/20 bg-white/10 text-white transition-[background-color,transform] duration-150 hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-studio-rose active:scale-[0.97]"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/20 bg-white/10 text-white transition-[background-color,transform] duration-150 hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-studio-rose active:scale-[0.96]"
               >
                 <ArrowLeft aria-hidden="true" className="h-4 w-4" />
               </button>
@@ -477,7 +493,7 @@ export function BookingPage() {
 
             <div className="min-w-0 flex-1">
               {hasSelection ? (
-                <>
+                <div key={`${selectedServices.length}-${summary.totalPriceCents}`} className="animate-value-bump">
                   <p className="truncate text-[11px] text-studio-rose-soft tabular-nums">
                     {selectedServices.length}{' '}
                     {selectedServices.length === 1 ? 'procedimento' : 'procedimentos'} ·{' '}
@@ -491,7 +507,7 @@ export function BookingPage() {
                       </span>
                     )}
                   </p>
-                </>
+                </div>
               ) : (
                 <p className="text-xs font-medium text-studio-muted">
                   Selecione um ou mais procedimentos
@@ -504,7 +520,7 @@ export function BookingPage() {
                 type="button"
                 disabled={!hasSelection}
                 onClick={() => goToStep('datetime')}
-                className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl px-4 text-sm font-semibold transition-[background-color,color,transform,opacity] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-studio-rose active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45 ${
+                className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl px-4 text-sm font-semibold transition-[background-color,color,transform,opacity] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-studio-rose active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-45 ${
                   hasSelection
                     ? 'bg-studio-card text-studio-primary hover:bg-white'
                     : 'bg-studio-primary text-white'
@@ -519,7 +535,7 @@ export function BookingPage() {
                 type="button"
                 disabled={!selectedTime}
                 onClick={() => goToStep('confirm')}
-                className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl bg-studio-card px-4 text-sm font-semibold text-studio-primary transition-[background-color,transform,opacity] duration-150 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-studio-rose active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45"
+                className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl bg-studio-card px-4 text-sm font-semibold text-studio-primary transition-[background-color,transform,opacity] duration-150 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-studio-rose active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-45"
               >
                 Continuar <ChevronRight aria-hidden="true" className="h-4 w-4" />
               </button>
@@ -530,7 +546,7 @@ export function BookingPage() {
                 type="button"
                 disabled={submitting}
                 onClick={handleConfirmBooking}
-                className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-studio-card px-4 text-sm font-semibold text-studio-primary transition-[background-color,transform,opacity] duration-150 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-studio-rose active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
+                className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-studio-card px-4 text-sm font-semibold text-studio-primary transition-[background-color,transform,opacity] duration-150 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-studio-rose active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {submitting ? 'Reservando…' : 'Reservar horário'}
               </button>

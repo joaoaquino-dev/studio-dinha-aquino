@@ -11,9 +11,9 @@
   --color-studio-rose-soft: #DFB7A7;
   --color-studio-mauve: #965567;
   --color-studio-mauve-deep: #783D4E;
-  --color-studio-ink: #2B1722;
-  --color-studio-muted: #654E58;
-  --color-studio-border: #E6DCD2;
+  --color-studio-ink: #24141D;
+  --color-studio-muted: #69535D;
+  --color-studio-border: #E5DBD1;
 
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Cormorant Garamond", Georgia, serif;
@@ -78,8 +78,52 @@
 .editorial-wine-surface {
   background-color: #521D38;
   background-image:
-    radial-gradient(115% 85% at 85% 0%, rgba(197, 142, 122, 0.22) 0%, rgba(197, 142, 122, 0) 58%),
-    radial-gradient(90% 80% at 10% 100%, rgba(46, 13, 30, 0.7) 0%, rgba(46, 13, 30, 0) 65%);
+    radial-gradient(110% 90% at 88% 0%, rgba(197, 142, 122, 0.2) 0%, rgba(197, 142, 122, 0) 56%),
+    radial-gradient(90% 80% at 8% 100%, rgba(46, 13, 30, 0.72) 0%, rgba(46, 13, 30, 0) 64%);
+}
+
+/* Shimmer skeleton — substitui pulse genérico */
+@keyframes shimmer-sweep {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    #EFE7DF 0%,
+    #FAF7F3 45%,
+    #EFE7DF 90%
+  );
+  background-size: 200% 100%;
+  animation: shimmer-sweep 1.5s ease-in-out infinite;
+}
+
+/* Transições direcionais com curva spring */
+@keyframes step-forward {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes step-backward {
+  from {
+    opacity: 0;
+    transform: translateX(-16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
 }
 
 @keyframes step-enter {
@@ -115,33 +159,77 @@
   }
 }
 
+@keyframes spring-pop {
+  0% {
+    transform: scale(0.84);
+  }
+  60% {
+    transform: scale(1.08);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes value-bump {
+  0% {
+    opacity: 0.45;
+    transform: translateY(3px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 .animate-step-enter {
-  animation: step-enter 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: step-enter 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-step-forward {
+  animation: step-forward 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-step-backward {
+  animation: step-backward 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .animate-hero-1 {
-  animation: hero-rise 520ms cubic-bezier(0.22, 1, 0.36, 1) 40ms both;
+  animation: hero-rise 540ms cubic-bezier(0.22, 1, 0.36, 1) 40ms both;
 }
 
 .animate-hero-2 {
-  animation: hero-rise 560ms cubic-bezier(0.22, 1, 0.36, 1) 140ms both;
+  animation: hero-rise 580ms cubic-bezier(0.22, 1, 0.36, 1) 140ms both;
 }
 
 .animate-hero-3 {
-  animation: hero-rise 580ms cubic-bezier(0.22, 1, 0.36, 1) 240ms both;
+  animation: hero-rise 600ms cubic-bezier(0.22, 1, 0.36, 1) 240ms both;
 }
 
 .animate-hairline {
-  transform-origin: center;
-  animation: hairline-draw 640ms cubic-bezier(0.22, 1, 0.36, 1) 180ms both;
+  transform-origin: left;
+  animation: hairline-draw 680ms cubic-bezier(0.22, 1, 0.36, 1) 180ms both;
+}
+
+.animate-spring-pop {
+  animation: spring-pop 280ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.animate-value-bump {
+  animation: value-bump 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .skeleton-shimmer,
   .animate-step-enter,
+  .animate-step-forward,
+  .animate-step-backward,
   .animate-hero-1,
   .animate-hero-2,
   .animate-hero-3,
-  .animate-hairline {
+  .animate-hairline,
+  .animate-spring-pop,
+  .animate-value-bump {
     animation: none;
   }
 }

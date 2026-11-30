@@ -79,16 +79,16 @@ export function PixSuccessStep({ booking, settings, onNewBooking }: PixSuccessSt
   }
 
   return (
-    <div className="space-y-5">
-      <section className="editorial-wine-surface rounded-3xl p-2.5 text-white shadow-[0_18px_40px_rgba(46,13,30,0.22)]">
-        <div className="rounded-[20px] border border-studio-rose/35 px-5 py-6 text-center">
+    <div className="space-y-6">
+      <section className="editorial-wine-surface rounded-3xl p-2.5 text-white shadow-[0_20px_44px_rgba(46,13,30,0.22)]">
+        <div className="rounded-[20px] border border-studio-rose/35 px-5 py-7 text-center">
           <div className="flex justify-center">
             <StudioLogo size="sm" tone="dark" />
           </div>
-          <p className="mt-3 text-[10px] font-semibold tracking-[0.24em] text-studio-rose-soft uppercase">
+          <p className="mt-3.5 text-[10px] font-semibold tracking-[0.24em] text-studio-rose-soft uppercase">
             {requiresDeposit ? 'Pré-reserva registrada' : 'Agendamento confirmado'}
           </p>
-          <h2 className="mt-1.5 font-display text-[34px] font-medium leading-[1.02] text-white">
+          <h2 className="mt-1.5 font-display text-[36px] font-medium leading-[1.02] text-white">
             {requiresDeposit ? (
               <>
                 Seu horário está <span className="italic text-studio-rose-soft">pré-reservado</span>
@@ -100,10 +100,7 @@ export function PixSuccessStep({ booking, settings, onNewBooking }: PixSuccessSt
             )}
           </h2>
 
-          <div
-            aria-hidden="true"
-            className="mx-auto my-4 h-px w-16 bg-studio-rose/45"
-          />
+          <div aria-hidden="true" className="mx-auto my-5 h-px w-16 bg-studio-rose/45" />
 
           <p className="font-display text-2xl font-medium text-white tabular-nums">
             {formatWeekdayShort(booking.appointment_date)}, {formatDateBR(booking.appointment_date)}{' '}
@@ -113,7 +110,7 @@ export function PixSuccessStep({ booking, settings, onNewBooking }: PixSuccessSt
             {booking.services_snapshot.map((s) => s.name).join(' · ')}
           </p>
 
-          <div className="mt-5 flex items-center justify-between border-t border-dashed border-studio-rose/40 pt-3.5 text-xs tabular-nums">
+          <div className="mt-5 flex items-center justify-between border-t border-dashed border-studio-rose/40 pt-4 text-xs tabular-nums">
             <span className="text-white/75">
               {requiresDeposit ? 'Sinal para confirmar' : 'Valor no atendimento'}
             </span>
@@ -125,7 +122,7 @@ export function PixSuccessStep({ booking, settings, onNewBooking }: PixSuccessSt
       </section>
 
       {requiresDeposit && (
-        <section className="space-y-3.5 rounded-2xl border border-studio-border bg-white p-4">
+        <section className="space-y-4 rounded-3xl border border-studio-border/85 bg-white p-5">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-2.5">
               <span
@@ -155,7 +152,8 @@ export function PixSuccessStep({ booking, settings, onNewBooking }: PixSuccessSt
               >
                 {copiedType === 'code' ? (
                   <>
-                    <Check aria-hidden="true" className="h-4 w-4" /> Código Pix copiado
+                    <Check aria-hidden="true" className="animate-spring-pop h-4 w-4" /> Código Pix
+                    copiado
                   </>
                 ) : (
                   <>
@@ -174,19 +172,21 @@ export function PixSuccessStep({ booking, settings, onNewBooking }: PixSuccessSt
                   role="alert"
                   className="rounded-xl border border-[#F0CCD4] bg-[#FDF0F2] px-3 py-2 text-xs text-[#9A2E44]"
                 >
-                  Não foi possível copiar automaticamente neste navegador. Toque em &ldquo;Ver código
-                  Pix completo&rdquo; abaixo para selecionar e copiar.
+                  Não foi possível copiar automaticamente neste navegador. Toque em &ldquo;Ver
+                  código Pix completo&rdquo; abaixo para selecionar e copiar.
                 </p>
               )}
 
               <div className="flex items-center justify-between gap-2 rounded-xl border border-studio-border bg-studio-card pl-3.5 pr-1.5 py-1">
                 <div className="min-w-0">
                   <p className="text-[11px] text-studio-muted">Chave Pix</p>
-                  <p className="truncate text-xs font-semibold text-studio-ink">{normalizedKey}</p>
+                  <p className="truncate text-xs font-semibold text-studio-ink">
+                    {normalizedKey || settings.pix_key}
+                  </p>
                 </div>
                 <button
                   type="button"
-                  onClick={() => handleCopy(normalizedKey, 'key')}
+                  onClick={() => handleCopy(normalizedKey || settings.pix_key, 'key')}
                   className="inline-flex min-h-11 shrink-0 items-center rounded-lg px-3 text-xs font-semibold text-studio-primary transition-[background-color] duration-150 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-studio-primary/35"
                 >
                   {copiedType === 'key' ? 'Copiada' : 'Copiar chave'}
@@ -212,7 +212,7 @@ export function PixSuccessStep({ booking, settings, onNewBooking }: PixSuccessSt
       )}
 
       {hasWhatsapp && (
-        <section className="space-y-3 rounded-2xl border border-studio-border bg-white p-4">
+        <section className="space-y-3.5 rounded-3xl border border-studio-border/85 bg-white p-5">
           <div className="flex items-center gap-2.5">
             {requiresDeposit && (
               <span

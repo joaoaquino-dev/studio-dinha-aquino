@@ -42,22 +42,22 @@ export function ConfirmStep({
   onChangePolicyAccepted,
 }: ConfirmStepProps) {
   return (
-    <div className="space-y-6">
+    <div className="space-y-7">
       <div>
-        <p className="text-[10px] font-semibold tracking-[0.2em] text-studio-mauve-deep uppercase">
-          Último passo
-        </p>
-        <h2 className="mt-1 font-display text-[30px] font-semibold leading-[1.05] text-studio-primary">
-          Revise e <span className="italic font-medium">confirme sua reserva</span>
+        <h2 className="font-display text-[32px] font-medium leading-[1.04] text-studio-primary">
+          Revise e <span className="italic">confirme sua reserva</span>
         </h2>
+        <p className="mt-1.5 text-xs text-studio-muted">
+          Preencha seus dados para gerar o código Pix do sinal.
+        </p>
       </div>
 
-      <section className="overflow-hidden rounded-2xl border border-studio-border bg-white">
-        <div className="editorial-wine-surface px-4 py-4 text-white">
+      <section className="overflow-hidden rounded-3xl border border-studio-border/85 bg-white">
+        <div className="editorial-wine-surface px-5 py-5 text-white">
           <p className="text-[10px] font-semibold tracking-[0.2em] text-studio-rose-soft uppercase">
             Resumo do atendimento
           </p>
-          <p className="mt-1 font-display text-2xl font-medium leading-tight text-white tabular-nums">
+          <p className="mt-1.5 font-display text-[26px] font-medium leading-tight text-white tabular-nums">
             {formatWeekdayShort(dateISO)}, {formatDateBR(dateISO)} · {time}
           </p>
           <p className="mt-1 text-xs text-white/75 tabular-nums">
@@ -69,10 +69,10 @@ export function ConfirmStep({
           </p>
         </div>
 
-        <div className="p-4">
+        <div className="p-5">
           <ul className="divide-y divide-studio-border/60 text-xs">
             {services.map((s) => (
-              <li key={s.id} className="flex items-start justify-between gap-3 py-2.5 first:pt-0">
+              <li key={s.id} className="flex items-start justify-between gap-3 py-3 first:pt-0">
                 <div className="min-w-0">
                   <p className="text-sm font-medium text-studio-ink">{s.name}</p>
                   {s.deposit_percent > 0 && (
@@ -89,7 +89,7 @@ export function ConfirmStep({
             ))}
           </ul>
 
-          <div className="mt-2 space-y-1.5 border-t border-studio-border pt-3 text-xs tabular-nums">
+          <div className="mt-2 space-y-1.5 border-t border-studio-border pt-3.5 text-xs tabular-nums">
             <div className="flex justify-between text-studio-muted">
               <span>Total dos procedimentos</span>
               <span className="font-medium text-studio-ink">
@@ -108,7 +108,7 @@ export function ConfirmStep({
         </div>
       </section>
 
-      <section className="space-y-3.5 rounded-2xl border border-studio-border bg-white p-4">
+      <section className="space-y-4 rounded-3xl border border-studio-border/85 bg-white p-5">
         <h3 className="text-[11px] font-semibold tracking-[0.16em] text-studio-mauve-deep uppercase">
           Seus dados
         </h3>
@@ -170,8 +170,8 @@ export function ConfirmStep({
         </div>
       </section>
 
-      <section className="rounded-2xl border border-studio-border bg-studio-card p-4">
-        <div className="border-l-2 border-studio-rose pl-3">
+      <section className="rounded-3xl border border-studio-border/85 bg-studio-card p-5">
+        <div className="border-l-2 border-studio-rose pl-3.5">
           <p className="text-xs font-semibold text-studio-primary">
             Política de sinal e cancelamento
           </p>
@@ -203,7 +203,7 @@ export function ConfirmStep({
 
         <label
           htmlFor="policy-accept"
-          className="mt-3.5 flex min-h-11 cursor-pointer items-start gap-2.5 pt-1 text-xs leading-snug font-medium text-studio-ink"
+          className="mt-4 flex min-h-11 cursor-pointer items-start gap-2.5 pt-1 text-xs leading-snug font-medium text-studio-ink"
         >
           <input
             id="policy-accept"

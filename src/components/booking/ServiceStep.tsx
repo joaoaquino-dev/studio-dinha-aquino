@@ -21,7 +21,7 @@ export function ServiceStep({ services, selectedIds, onToggle }: ServiceStepProp
 
   if (services.length === 0) {
     return (
-      <div className="rounded-2xl border border-studio-border bg-white p-8 text-center">
+      <div className="rounded-3xl border border-studio-border bg-white p-9 text-center">
         <p className="font-display text-2xl font-semibold text-studio-primary">
           Carta de procedimentos indisponível
         </p>
@@ -33,18 +33,13 @@ export function ServiceStep({ services, selectedIds, onToggle }: ServiceStepProp
   }
 
   return (
-    <div className="space-y-8">
-      <div className="flex items-end justify-between gap-4">
-        <div>
-          <p className="text-[10px] font-semibold tracking-[0.2em] text-studio-mauve-deep uppercase">
-            Menu de procedimentos
-          </p>
-          <h2 className="mt-1 font-display text-[30px] font-semibold leading-[1.05] text-studio-primary">
-            Escolha seu <span className="italic font-medium">cuidado</span>
-          </h2>
-        </div>
-        <p className="hidden pb-1 text-right text-[11px] text-studio-muted sm:block">
-          Combine mais de um no mesmo horário
+    <div className="space-y-9">
+      <div>
+        <h2 className="font-display text-[32px] font-medium leading-[1.04] text-studio-primary">
+          Escolha seus <span className="italic">procedimentos</span>
+        </h2>
+        <p className="mt-1.5 text-xs text-studio-muted">
+          Você pode combinar mais de um cuidado no mesmo atendimento.
         </p>
       </div>
 
@@ -52,18 +47,17 @@ export function ServiceStep({ services, selectedIds, onToggle }: ServiceStepProp
         const items = grouped[category];
         return (
           <section key={category} className="space-y-3">
-            <div className="flex items-baseline gap-3">
+            <div className="flex items-baseline gap-3 px-1">
               <h3 className="font-display text-2xl font-semibold leading-none text-studio-primary">
                 {category}
               </h3>
-              <span aria-hidden="true" className="h-px flex-1 bg-studio-rose/35" />
+              <span aria-hidden="true" className="h-px flex-1 bg-studio-rose/30" />
               <span className="text-[11px] font-medium text-studio-muted tabular-nums">
-                {String(items.length).padStart(2, '0')}{' '}
-                {items.length === 1 ? 'opção' : 'opções'}
+                {String(items.length).padStart(2, '0')}
               </span>
             </div>
 
-            <div className="space-y-2.5">
+            <div className="overflow-hidden rounded-3xl border border-studio-border/85 bg-white divide-y divide-studio-border/65">
               {items.map((service, index) => {
                 const isSelected = selectedIds.includes(service.id);
                 const depositCents = calculateServiceDeposit(
@@ -78,22 +72,20 @@ export function ServiceStep({ services, selectedIds, onToggle }: ServiceStepProp
                     type="button"
                     aria-pressed={isSelected}
                     onClick={() => onToggle(service.id)}
-                    className={`group relative flex w-full items-start gap-3.5 overflow-hidden rounded-2xl border p-4 text-left transition-[background-color,border-color,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-studio-primary/35 focus-visible:ring-offset-2 focus-visible:ring-offset-studio-bg active:scale-[0.99] ${
-                      isSelected
-                        ? 'border-studio-primary bg-studio-card'
-                        : 'border-studio-border bg-white hover:border-studio-rose/75'
+                    className={`group relative flex w-full items-start gap-4 px-5 py-4.5 text-left transition-[background-color] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-studio-primary/35 ${
+                      isSelected ? 'bg-studio-card' : 'bg-white hover:bg-studio-card/55'
                     }`}
                   >
                     <span
                       aria-hidden="true"
-                      className={`absolute inset-y-0 left-0 w-1 transition-opacity duration-150 ${
+                      className={`absolute inset-y-0 left-0 w-[3px] transition-opacity duration-200 ${
                         isSelected ? 'bg-studio-primary opacity-100' : 'opacity-0'
                       }`}
                     />
 
                     <span
                       aria-hidden="true"
-                      className={`mt-0.5 shrink-0 font-display text-xl italic leading-none tabular-nums ${
+                      className={`mt-0.5 shrink-0 font-display text-lg italic leading-none tabular-nums transition-[color] duration-150 ${
                         isSelected ? 'text-studio-primary' : 'text-studio-rose'
                       }`}
                     >
@@ -129,10 +121,11 @@ export function ServiceStep({ services, selectedIds, onToggle }: ServiceStepProp
                         {formatBRL(service.price_cents)}
                       </span>
                       <span
+                        key={isSelected ? 'selected' : 'idle'}
                         aria-hidden="true"
-                        className={`flex h-8 w-8 items-center justify-center rounded-full border transition-[background-color,border-color,color,transform] duration-150 ${
+                        className={`flex h-9 w-9 items-center justify-center rounded-full border transition-[background-color,border-color,color] duration-150 ${
                           isSelected
-                            ? 'border-studio-primary bg-studio-primary text-white scale-105'
+                            ? 'animate-spring-pop border-studio-primary bg-studio-primary text-white'
                             : 'border-studio-border bg-studio-card text-studio-primary group-hover:border-studio-rose'
                         }`}
                       >
