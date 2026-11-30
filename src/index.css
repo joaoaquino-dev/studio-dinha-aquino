@@ -1,0 +1,25 @@
+@import "tailwindcss";
+
+@theme {
+  --color-studio-bg: #F5EFE8;
+  --color-studio-card: #FAF7F3;
+  --color-studio-surface: #FFFFFF;
+  --color-studio-primary: #521D38;
+  --color-studio-primary-hover: #3F152B;
+  --color-studio-rose: #C58E7A;
+  --color-studio-mauve: #965567;
+  --color-studio-ink: #2B1722;
+  --color-studio-muted: #6E5661;
+  --color-studio-border: #E7DDD4;
+
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Cormorant Garamond", Georgia, serif;
+}
+
+@layer base {
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--color-studio-bg);
+    color: var(--color-studio-ink);
+  }
+}
