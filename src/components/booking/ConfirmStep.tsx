@@ -42,28 +42,26 @@ export function ConfirmStep({
   onChangePolicyAccepted,
 }: ConfirmStepProps) {
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <div>
-        <h2 className="font-display text-2xl font-semibold leading-tight text-studio-primary">
-          Revise e confirme sua reserva
-        </h2>
-        <p className="mt-1 text-xs text-studio-muted">
-          Confira os detalhes e preencha seus dados para gerar o Pix do sinal.
+        <p className="text-[10px] font-semibold tracking-[0.2em] text-studio-mauve-deep uppercase">
+          Último passo
         </p>
+        <h2 className="mt-1 font-display text-[30px] font-semibold leading-[1.05] text-studio-primary">
+          Revise e <span className="italic font-medium">confirme sua reserva</span>
+        </h2>
       </div>
 
-      <section className="rounded-2xl border border-studio-border bg-white p-4">
-        <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-studio-border/80 pb-3">
-          <div>
-            <p className="text-[11px] font-semibold tracking-[0.14em] text-studio-mauve-deep uppercase">
-              Agendamento
-            </p>
-            <p className="mt-1 text-sm font-semibold text-studio-ink tabular-nums">
-              {formatWeekdayShort(dateISO)}, {formatDateBR(dateISO)} às {time}
-            </p>
-          </div>
-          <p className="text-xs text-studio-muted tabular-nums">
-            {formatDuration(summary.totalDurationMinutes)}
+      <section className="overflow-hidden rounded-2xl border border-studio-border bg-white">
+        <div className="editorial-wine-surface px-4 py-4 text-white">
+          <p className="text-[10px] font-semibold tracking-[0.2em] text-studio-rose-soft uppercase">
+            Resumo do atendimento
+          </p>
+          <p className="mt-1 font-display text-2xl font-medium leading-tight text-white tabular-nums">
+            {formatWeekdayShort(dateISO)}, {formatDateBR(dateISO)} · {time}
+          </p>
+          <p className="mt-1 text-xs text-white/75 tabular-nums">
+            Duração prevista {formatDuration(summary.totalDurationMinutes)}
             <span aria-hidden="true" className="mx-1.5 text-studio-rose">
               ·
             </span>
@@ -71,45 +69,47 @@ export function ConfirmStep({
           </p>
         </div>
 
-        <ul className="divide-y divide-studio-border/60 text-xs">
-          {services.map((s) => (
-            <li key={s.id} className="flex items-start justify-between gap-3 py-2.5">
-              <div className="min-w-0">
-                <p className="text-sm font-medium text-studio-ink">{s.name}</p>
-                {s.deposit_percent > 0 && (
-                  <p className="mt-0.5 text-[11px] text-studio-muted tabular-nums">
-                    Sinal {s.deposit_percent}% (
-                    {formatBRL(calculateServiceDeposit(s.price_cents, s.deposit_percent))})
-                  </p>
-                )}
-              </div>
-              <span className="shrink-0 text-sm font-semibold text-studio-ink tabular-nums">
-                {formatBRL(s.price_cents)}
-              </span>
-            </li>
-          ))}
-        </ul>
+        <div className="p-4">
+          <ul className="divide-y divide-studio-border/60 text-xs">
+            {services.map((s) => (
+              <li key={s.id} className="flex items-start justify-between gap-3 py-2.5 first:pt-0">
+                <div className="min-w-0">
+                  <p className="text-sm font-medium text-studio-ink">{s.name}</p>
+                  {s.deposit_percent > 0 && (
+                    <p className="mt-0.5 text-[11px] text-studio-muted tabular-nums">
+                      Sinal {s.deposit_percent}% (
+                      {formatBRL(calculateServiceDeposit(s.price_cents, s.deposit_percent))})
+                    </p>
+                  )}
+                </div>
+                <span className="shrink-0 text-sm font-semibold text-studio-ink tabular-nums">
+                  {formatBRL(s.price_cents)}
+                </span>
+              </li>
+            ))}
+          </ul>
 
-        <div className="mt-1 space-y-1.5 border-t border-studio-border pt-3 text-xs tabular-nums">
-          <div className="flex justify-between text-studio-muted">
-            <span>Total dos procedimentos</span>
-            <span className="font-medium text-studio-ink">
-              {formatBRL(summary.totalPriceCents)}
-            </span>
-          </div>
-          <div className="flex justify-between text-sm font-semibold text-studio-primary">
-            <span>Sinal via Pix agora</span>
-            <span>{formatBRL(summary.totalDepositCents)}</span>
-          </div>
-          <div className="flex justify-between text-studio-muted">
-            <span>Restante no dia do atendimento</span>
-            <span>{formatBRL(summary.remainingCents)}</span>
+          <div className="mt-2 space-y-1.5 border-t border-studio-border pt-3 text-xs tabular-nums">
+            <div className="flex justify-between text-studio-muted">
+              <span>Total dos procedimentos</span>
+              <span className="font-medium text-studio-ink">
+                {formatBRL(summary.totalPriceCents)}
+              </span>
+            </div>
+            <div className="flex justify-between text-sm font-semibold text-studio-primary">
+              <span>Sinal via Pix agora</span>
+              <span>{formatBRL(summary.totalDepositCents)}</span>
+            </div>
+            <div className="flex justify-between text-studio-muted">
+              <span>Restante no dia do atendimento</span>
+              <span>{formatBRL(summary.remainingCents)}</span>
+            </div>
           </div>
         </div>
       </section>
 
       <section className="space-y-3.5 rounded-2xl border border-studio-border bg-white p-4">
-        <h3 className="text-[11px] font-semibold tracking-[0.14em] text-studio-mauve-deep uppercase">
+        <h3 className="text-[11px] font-semibold tracking-[0.16em] text-studio-mauve-deep uppercase">
           Seus dados
         </h3>
 

@@ -68,21 +68,21 @@ export function DateTimeStep({
   }, [availableSlots]);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-7">
       <div>
-        <h2 className="font-display text-2xl font-semibold leading-tight text-studio-primary">
-          Escolha o dia e o horário
-        </h2>
-        <p className="mt-1 text-xs text-studio-muted">
-          Deslize para ver os próximos dias disponíveis.
+        <p className="text-[10px] font-semibold tracking-[0.2em] text-studio-mauve-deep uppercase">
+          Agenda disponível
         </p>
+        <h2 className="mt-1 font-display text-[30px] font-semibold leading-[1.05] text-studio-primary">
+          Escolha o <span className="italic font-medium">dia e horário</span>
+        </h2>
       </div>
 
-      <section aria-labelledby="date-heading" className="space-y-2.5">
-        <div className="flex items-center justify-between">
+      <section aria-labelledby="date-heading" className="space-y-3">
+        <div className="flex items-baseline justify-between">
           <h3
             id="date-heading"
-            className="text-[11px] font-semibold tracking-[0.14em] text-studio-mauve-deep uppercase"
+            className="text-[11px] font-semibold tracking-[0.16em] text-studio-mauve-deep uppercase"
           >
             Data
           </h3>
@@ -110,9 +110,9 @@ export function DateTimeStep({
                 disabled={!enabled}
                 aria-pressed={isSelected}
                 onClick={() => onSelectDate(iso)}
-                className={`flex min-h-[76px] min-w-[62px] shrink-0 flex-col items-center justify-center rounded-2xl border px-2 py-2 transition-[background-color,border-color,color,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-studio-primary/35 active:scale-[0.97] ${
+                className={`relative flex min-h-[80px] min-w-[64px] shrink-0 flex-col items-center justify-center rounded-2xl border px-2 py-2 transition-[background-color,border-color,color,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-studio-primary/35 active:scale-[0.97] ${
                   isSelected
-                    ? 'border-studio-primary bg-studio-primary text-white'
+                    ? 'editorial-wine-surface border-studio-rose/50 text-white'
                     : enabled
                       ? 'border-studio-border bg-white text-studio-ink hover:border-studio-rose'
                       : 'cursor-not-allowed border-studio-border/50 bg-studio-card/70 text-studio-muted/45'
@@ -120,20 +120,20 @@ export function DateTimeStep({
               >
                 <span
                   className={`text-[11px] font-medium ${
-                    isSelected ? 'text-white/85' : 'text-studio-muted'
+                    isSelected ? 'text-studio-rose-soft' : 'text-studio-muted'
                   }`}
                 >
                   {topLabel}
                 </span>
                 <span
-                  className={`mt-0.5 text-lg font-semibold leading-none tabular-nums ${
+                  className={`mt-0.5 font-display text-2xl font-semibold leading-none tabular-nums ${
                     !enabled ? 'line-through' : ''
                   }`}
                 >
                   {dayNum}
                 </span>
                 <span
-                  className={`mt-1 text-[10px] tracking-wide uppercase ${
+                  className={`mt-1 text-[10px] tracking-wider uppercase ${
                     isSelected ? 'text-white/75' : 'text-studio-muted/80'
                   }`}
                 >
@@ -145,15 +145,15 @@ export function DateTimeStep({
         </div>
       </section>
 
-      <section aria-labelledby="slots-heading" className="space-y-3">
+      <section aria-labelledby="slots-heading" className="space-y-3.5">
         <div className="flex items-center gap-3">
           <h3
             id="slots-heading"
-            className="text-[11px] font-semibold tracking-[0.14em] text-studio-mauve-deep uppercase"
+            className="text-[11px] font-semibold tracking-[0.16em] text-studio-mauve-deep uppercase"
           >
             Horários livres
           </h3>
-          <span aria-hidden="true" className="h-px flex-1 bg-studio-rose/30" />
+          <span aria-hidden="true" className="h-px flex-1 bg-studio-rose/35" />
         </div>
 
         {loadingSlots ? (
@@ -161,7 +161,7 @@ export function DateTimeStep({
             {Array.from({ length: 8 }).map((_, i) => (
               <div
                 key={i}
-                className="h-11 animate-pulse rounded-xl border border-studio-border/60 bg-white"
+                className="h-12 animate-pulse rounded-xl border border-studio-border/60 bg-white"
               />
             ))}
           </div>
@@ -180,20 +180,20 @@ export function DateTimeStep({
             )}
           </div>
         ) : availableSlots.length === 0 ? (
-          <div className="rounded-2xl border border-studio-border bg-white p-6 text-center">
-            <p className="text-sm font-semibold text-studio-ink">
+          <div className="rounded-2xl border border-studio-border bg-white p-7 text-center">
+            <p className="font-display text-2xl font-semibold text-studio-primary">
               Agenda completa nesta data
             </p>
             <p className="mt-1 text-xs text-studio-muted">
-              Escolha outro dia acima para ver os próximos horários disponíveis.
+              Escolha outro dia acima para consultar os próximos horários livres.
             </p>
           </div>
         ) : (
-          <div className="space-y-4">
+          <div className="space-y-5">
             {groupedSlots.map((group) => (
-              <div key={group.key} className="space-y-2">
+              <div key={group.key} className="space-y-2.5">
                 {groupedSlots.length > 1 && (
-                  <p className="text-xs font-medium text-studio-muted">
+                  <p className="font-display text-lg font-semibold text-studio-primary">
                     {PERIOD_LABELS[group.key]}
                   </p>
                 )}
@@ -206,7 +206,7 @@ export function DateTimeStep({
                         type="button"
                         aria-pressed={isSelected}
                         onClick={() => onSelectTime(slot)}
-                        className={`min-h-11 rounded-xl border text-sm font-semibold tabular-nums transition-[background-color,border-color,color,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-studio-primary/35 active:scale-[0.97] ${
+                        className={`min-h-12 rounded-xl border text-sm font-semibold tabular-nums transition-[background-color,border-color,color,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-studio-primary/35 active:scale-[0.97] ${
                           isSelected
                             ? 'border-studio-primary bg-studio-primary text-white'
                             : 'border-studio-border bg-white text-studio-ink hover:border-studio-rose hover:bg-studio-card'

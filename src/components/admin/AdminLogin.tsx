@@ -28,18 +28,18 @@ export function AdminLogin() {
 
   return (
     <main className="mx-auto flex min-h-screen max-w-sm flex-col justify-center px-4 py-10">
-      <div className="rounded-2xl border border-studio-border bg-white p-6">
-        <div className="flex flex-col items-center text-center">
-          <StudioLogo size="md" />
-          <h1 className="mt-4 font-display text-3xl font-semibold text-studio-primary">
+      <div className="overflow-hidden rounded-3xl border border-studio-border bg-white shadow-[0_16px_40px_rgba(46,13,30,0.08)]">
+        <div className="editorial-wine-surface flex flex-col items-center px-6 py-7 text-center text-white">
+          <StudioLogo size="md" tone="dark" />
+          <p className="mt-3.5 text-[10px] font-semibold tracking-[0.22em] text-studio-rose-soft uppercase">
+            Acesso restrito
+          </p>
+          <h1 className="mt-1 font-display text-3xl font-medium text-white">
             Painel do Studio
           </h1>
-          <p className="mt-1 text-xs text-studio-muted">
-            Acesso restrito · Studio Dinha Aquino
-          </p>
         </div>
 
-        <form onSubmit={handleSubmit} className="mt-6 space-y-3.5">
+        <form onSubmit={handleSubmit} className="space-y-3.5 p-6">
           <div>
             <label htmlFor="admin-email" className="mb-1.5 block text-xs font-medium text-studio-ink">
               E-mail

@@ -5,6 +5,7 @@ import { buildPixPayload } from '../../lib/pix';
 import { buildDepositProofMessage, buildWhatsAppUrl } from '../../lib/whatsapp';
 import type { PublicBookingResult, StudioSettings } from '../../types/studio';
 import { Button } from '../ui/Button';
+import { StudioLogo } from '../ui/StudioLogo';
 
 interface PixSuccessStepProps {
   booking: PublicBookingResult;
@@ -69,20 +70,38 @@ export function PixSuccessStep({ booking, settings, onNewBooking }: PixSuccessSt
 
   return (
     <div className="space-y-5">
-      <section className="rounded-2xl border border-studio-border bg-white p-5 text-center">
-        <p className="text-[11px] font-semibold tracking-[0.14em] text-studio-mauve-deep uppercase">
-          Pré-reserva registrada
-        </p>
-        <h2 className="mt-1 font-display text-3xl font-semibold leading-tight text-studio-primary">
-          Falta só confirmar o sinal
-        </h2>
-        <p className="mt-2 text-sm font-medium text-studio-ink tabular-nums">
-          {formatWeekdayShort(booking.appointment_date)}, {formatDateBR(booking.appointment_date)}{' '}
-          às {shortTime(booking.start_time)}
-        </p>
-        <p className="mt-0.5 text-xs text-studio-muted">
-          {booking.services_snapshot.map((s) => s.name).join(' · ')}
-        </p>
+      <section className="editorial-wine-surface rounded-3xl p-2.5 text-white shadow-[0_18px_40px_rgba(46,13,30,0.22)]">
+        <div className="rounded-[20px] border border-studio-rose/35 px-5 py-6 text-center">
+          <div className="flex justify-center">
+            <StudioLogo size="sm" tone="dark" />
+          </div>
+          <p className="mt-3 text-[10px] font-semibold tracking-[0.24em] text-studio-rose-soft uppercase">
+            Pré-reserva registrada
+          </p>
+          <h2 className="mt-1.5 font-display text-[34px] font-medium leading-[1.02] text-white">
+            Seu horário está <span className="italic text-studio-rose-soft">pré-reservado</span>
+          </h2>
+
+          <div
+            aria-hidden="true"
+            className="mx-auto my-4 h-px w-16 bg-studio-rose/45"
+          />
+
+          <p className="font-display text-2xl font-medium text-white tabular-nums">
+            {formatWeekdayShort(booking.appointment_date)}, {formatDateBR(booking.appointment_date)}{' '}
+            · {shortTime(booking.start_time)}
+          </p>
+          <p className="mt-1 text-xs text-white/75">
+            {booking.services_snapshot.map((s) => s.name).join(' · ')}
+          </p>
+
+          <div className="mt-5 flex items-center justify-between border-t border-dashed border-studio-rose/40 pt-3.5 text-xs tabular-nums">
+            <span className="text-white/75">Sinal para confirmar</span>
+            <span className="font-display text-2xl font-semibold text-studio-rose-soft">
+              {formatBRL(booking.deposit_cents)}
+            </span>
+          </div>
+        </div>
       </section>
 
       <section className="space-y-3.5 rounded-2xl border border-studio-border bg-white p-4">

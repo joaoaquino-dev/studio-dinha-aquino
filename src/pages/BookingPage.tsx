@@ -20,9 +20,9 @@ import type {
 type Step = 'services' | 'datetime' | 'confirm' | 'success';
 
 const STEP_LABELS: { key: Exclude<Step, 'success'>; label: string; short: string }[] = [
-  { key: 'services', label: 'Serviços', short: '1' },
-  { key: 'datetime', label: 'Data e hora', short: '2' },
-  { key: 'confirm', label: 'Confirmar', short: '3' },
+  { key: 'services', label: 'Serviços', short: '01' },
+  { key: 'datetime', label: 'Data e hora', short: '02' },
+  { key: 'confirm', label: 'Confirmar', short: '03' },
 ];
 
 const STEP_ORDER: Record<Exclude<Step, 'success'>, number> = {
@@ -230,42 +230,75 @@ export function BookingPage() {
   }
 
   const currentStepIndex = step === 'success' ? 3 : STEP_ORDER[step];
+  const hasSelection = selectedServices.length > 0;
 
   return (
-    <div className="min-h-screen bg-studio-bg pb-32">
-      <header className="border-b border-studio-border bg-studio-card">
-        <div className="mx-auto max-w-lg px-4 pt-5 pb-4">
-          <div className="flex items-center gap-3.5">
-            <StudioLogo size="md" />
-            <div className="min-w-0 flex-1">
+    <div className="min-h-screen bg-studio-bg pb-36">
+      <header className="editorial-wine-surface relative overflow-hidden text-white">
+        {step === 'services' ? (
+          <div className="mx-auto max-w-lg px-5 pt-9 pb-8 text-center">
+            <div className="animate-hero-1 flex flex-col items-center">
+              <StudioLogo size="lg" tone="dark" />
+              <p className="mt-4 text-[10px] font-semibold tracking-[0.26em] text-studio-rose-soft uppercase">
+                Ateliê de Beleza · Agendamento Online
+              </p>
+            </div>
+
+            <div className="animate-hero-2 mt-2.5">
               <h1
                 translate="no"
-                className="font-display text-[26px] font-semibold leading-[1.08] tracking-tight text-studio-primary"
+                className="font-display text-[42px] font-medium leading-[0.95] tracking-tight text-white sm:text-[48px]"
               >
                 {settings?.studio_name || 'Studio Dinha Aquino'}
               </h1>
-              <p className="mt-0.5 text-xs font-medium text-studio-mauve-deep">
+              <p className="mt-2 font-display text-lg italic text-studio-rose-soft">
                 {settings?.subtitle || 'Beleza & Estética'}
               </p>
-              <p className="mt-1 truncate text-xs text-studio-muted">
-                <span>{settings?.professional_name || 'Dinha Aquino'}</span>
-                {settings?.address && (
-                  <>
-                    <span aria-hidden="true" className="mx-1.5 text-studio-rose">
-                      ·
-                    </span>
-                    <span>{settings.address}</span>
-                  </>
-                )}
+            </div>
+
+            <div
+              aria-hidden="true"
+              className="animate-hairline mx-auto my-4 h-px w-20 bg-studio-rose/55"
+            />
+
+            <p className="animate-hero-3 text-xs text-white/75">
+              <span>Com {settings?.professional_name || 'Dinha Aquino'}</span>
+              {settings?.address && (
+                <>
+                  <span aria-hidden="true" className="mx-2 text-studio-rose">
+                    ·
+                  </span>
+                  <span>{settings.address}</span>
+                </>
+              )}
+            </p>
+          </div>
+        ) : (
+          <div className="mx-auto flex max-w-lg items-center gap-3 px-4 py-3.5">
+            <StudioLogo size="sm" tone="dark" />
+            <div className="min-w-0 flex-1">
+              <p
+                translate="no"
+                className="truncate font-display text-2xl font-medium leading-none text-white"
+              >
+                {settings?.studio_name || 'Studio Dinha Aquino'}
+              </p>
+              <p className="mt-1 truncate text-[11px] text-studio-rose-soft">
+                {settings?.professional_name || 'Dinha Aquino'}
+                {settings?.address ? ` · ${settings.address}` : ''}
               </p>
             </div>
           </div>
-        </div>
+        )}
 
-        {step !== 'success' && (
+        <div aria-hidden="true" className="h-px w-full bg-studio-rose/35" />
+      </header>
+
+      {step !== 'success' && (
+        <div className="sticky top-0 z-10 border-b border-studio-border bg-studio-card/95 backdrop-blur-md">
           <nav
             aria-label="Etapas do agendamento"
-            className="mx-auto grid max-w-lg grid-cols-3 border-t border-studio-border/80 px-4"
+            className="mx-auto grid max-w-lg grid-cols-3 px-4"
           >
             {STEP_LABELS.map((item, idx) => {
               const isActive = step === item.key;
@@ -279,22 +312,22 @@ export function BookingPage() {
                   disabled={!canNavigate}
                   aria-current={isActive ? 'step' : undefined}
                   onClick={() => canNavigate && goToStep(item.key)}
-                  className={`relative flex min-h-11 items-center justify-center gap-1.5 px-1 text-xs font-semibold transition-[color] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-studio-primary/35 ${
+                  className={`relative flex min-h-12 items-center justify-center gap-1.5 px-1 text-xs font-semibold transition-[color] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-studio-primary/35 ${
                     isActive
                       ? 'text-studio-primary'
                       : isDone
                         ? 'text-studio-ink hover:text-studio-primary'
-                        : 'cursor-default text-studio-muted/70'
+                        : 'cursor-default text-studio-muted/65'
                   }`}
                 >
                   <span
                     aria-hidden="true"
-                    className={`flex h-5 w-5 items-center justify-center rounded-full text-[11px] tabular-nums ${
+                    className={`flex h-5 w-5 items-center justify-center rounded-full text-[10px] tabular-nums ${
                       isActive
                         ? 'bg-studio-primary text-white'
                         : isDone
                           ? 'bg-studio-rose/25 text-studio-primary'
-                          : 'bg-studio-border/70 text-studio-muted'
+                          : 'bg-studio-border/80 text-studio-muted'
                     }`}
                   >
                     {isDone ? <Check className="h-3 w-3" /> : item.short}
@@ -303,20 +336,20 @@ export function BookingPage() {
                   {isActive && (
                     <span
                       aria-hidden="true"
-                      className="absolute inset-x-2 bottom-0 h-[2px] rounded-full bg-studio-primary"
+                      className="absolute inset-x-3 bottom-0 h-[2px] rounded-full bg-studio-primary"
                     />
                   )}
                 </button>
               );
             })}
           </nav>
-        )}
-      </header>
+        </div>
+      )}
 
-      <main className="mx-auto max-w-lg px-4 pt-5">
+      <main className="mx-auto max-w-lg px-4 pt-6">
         {loadingInit ? (
           <div className="space-y-3" aria-busy="true" aria-label="Carregando serviços">
-            <div className="h-7 w-48 animate-pulse rounded-lg bg-studio-border/60" />
+            <div className="h-8 w-56 animate-pulse rounded-lg bg-studio-border/60" />
             {Array.from({ length: 4 }).map((_, i) => (
               <div
                 key={i}
@@ -329,11 +362,11 @@ export function BookingPage() {
             role="alert"
             className="rounded-2xl border border-studio-border bg-white p-6 text-center"
           >
-            <p className="text-sm font-semibold text-studio-ink">
-              {initError || 'Não foi possível carregar a agenda.'}
+            <p className="font-display text-2xl font-semibold text-studio-primary">
+              Agenda temporariamente indisponível
             </p>
-            <p className="mt-1 text-xs text-studio-muted">
-              Verifique sua conexão com a internet e tente novamente.
+            <p className="mt-1.5 text-xs text-studio-muted">
+              {initError || 'Verifique sua conexão e tente novamente.'}
             </p>
             <Button type="button" variant="outline" onClick={loadInitial} className="mt-4">
               <RefreshCw aria-hidden="true" className="h-4 w-4" /> Tentar novamente
@@ -403,7 +436,8 @@ export function BookingPage() {
           </div>
         )}
 
-        <footer className="mt-10 flex items-center justify-center pb-4">
+        <footer className="mt-12 flex flex-col items-center gap-2 pb-4 text-center">
+          <div aria-hidden="true" className="h-px w-12 bg-studio-rose/45" />
           <Link
             to="/admin"
             className="inline-flex min-h-11 items-center gap-1.5 rounded-xl px-3 text-xs font-medium text-studio-muted transition-[color] duration-150 hover:text-studio-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-studio-primary/35"
@@ -415,72 +449,84 @@ export function BookingPage() {
       </main>
 
       {step !== 'success' && !loadingInit && settings && (
-        <div className="fixed inset-x-0 bottom-0 z-20 border-t border-studio-border bg-white/95 backdrop-blur-md pb-[env(safe-area-inset-bottom)]">
-          <div className="mx-auto flex max-w-lg items-center gap-3 px-4 py-3">
+        <div className="pointer-events-none fixed inset-x-0 bottom-0 z-20 px-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
+          <div
+            className={`pointer-events-auto mx-auto flex max-w-lg items-center gap-3 rounded-2xl border px-3.5 py-3 transition-[background-color,border-color,box-shadow] duration-200 ${
+              hasSelection
+                ? 'editorial-wine-surface border-studio-rose/35 text-white shadow-[0_14px_34px_rgba(46,13,30,0.32)]'
+                : 'border-studio-border bg-studio-card/95 text-studio-ink backdrop-blur-md shadow-[0_8px_24px_rgba(43,23,34,0.08)]'
+            }`}
+          >
             {step !== 'services' && (
-              <Button
+              <button
                 type="button"
-                variant="outline"
                 onClick={() => goToStep(step === 'confirm' ? 'datetime' : 'services')}
                 aria-label="Voltar etapa anterior"
-                className="min-w-11 px-3"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/20 bg-white/10 text-white transition-[background-color,transform] duration-150 hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-studio-rose active:scale-[0.97]"
               >
                 <ArrowLeft aria-hidden="true" className="h-4 w-4" />
-              </Button>
+              </button>
             )}
 
             <div className="min-w-0 flex-1">
-              {selectedServices.length > 0 ? (
+              {hasSelection ? (
                 <>
-                  <p className="truncate text-xs text-studio-muted tabular-nums">
+                  <p className="truncate text-[11px] text-studio-rose-soft tabular-nums">
                     {selectedServices.length}{' '}
                     {selectedServices.length === 1 ? 'procedimento' : 'procedimentos'} ·{' '}
                     {formatDuration(summary.totalDurationMinutes)}
                   </p>
-                  <p className="truncate text-sm font-semibold text-studio-primary tabular-nums">
+                  <p className="truncate text-sm font-semibold text-white tabular-nums">
                     {formatBRL(summary.totalPriceCents)}
                     {summary.totalDepositCents > 0 && (
-                      <span className="ml-1.5 text-xs font-normal text-studio-muted">
-                        (sinal {formatBRL(summary.totalDepositCents)})
+                      <span className="ml-1.5 text-xs font-normal text-white/75">
+                        · sinal {formatBRL(summary.totalDepositCents)}
                       </span>
                     )}
                   </p>
                 </>
               ) : (
-                <p className="text-xs text-studio-muted">
-                  Escolha um ou mais procedimentos
+                <p className="text-xs font-medium text-studio-muted">
+                  Selecione um ou mais procedimentos
                 </p>
               )}
             </div>
 
             {step === 'services' && (
-              <Button
+              <button
                 type="button"
-                disabled={selectedServices.length === 0}
+                disabled={!hasSelection}
                 onClick={() => goToStep('datetime')}
+                className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl px-4 text-sm font-semibold transition-[background-color,color,transform,opacity] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-studio-rose active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45 ${
+                  hasSelection
+                    ? 'bg-studio-card text-studio-primary hover:bg-white'
+                    : 'bg-studio-primary text-white'
+                }`}
               >
                 Escolher data <ChevronRight aria-hidden="true" className="h-4 w-4" />
-              </Button>
+              </button>
             )}
 
             {step === 'datetime' && (
-              <Button
+              <button
                 type="button"
                 disabled={!selectedTime}
                 onClick={() => goToStep('confirm')}
+                className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl bg-studio-card px-4 text-sm font-semibold text-studio-primary transition-[background-color,transform,opacity] duration-150 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-studio-rose active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45"
               >
                 Continuar <ChevronRight aria-hidden="true" className="h-4 w-4" />
-              </Button>
+              </button>
             )}
 
             {step === 'confirm' && (
-              <Button
+              <button
                 type="button"
-                loading={submitting}
+                disabled={submitting}
                 onClick={handleConfirmBooking}
+                className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-studio-card px-4 text-sm font-semibold text-studio-primary transition-[background-color,transform,opacity] duration-150 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-studio-rose active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {submitting ? 'Reservando…' : 'Reservar horário'}
-              </Button>
+              </button>
             )}
           </div>
         </div>
