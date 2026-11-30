@@ -28,6 +28,9 @@ const emptyForm: ServiceFormState = {
   sort_order: 0,
 };
 
+const fieldClass =
+  'min-h-11 w-full rounded-xl border border-studio-border bg-studio-card px-3 text-sm text-studio-ink transition-[background-color,border-color] duration-150 focus-visible:border-studio-primary focus-visible:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-studio-primary/20';
+
 function parseReaisToCents(raw: string): number {
   const normalized = raw.replace(/\./g, '').replace(',', '.').replace(/[^\d.]/g, '');
   const value = Number.parseFloat(normalized);
@@ -41,6 +44,7 @@ export function ServicesTab() {
   const [form, setForm] = useState<ServiceFormState>(emptyForm);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
   const loadServices = useCallback(async () => {
     setLoading(true);
@@ -131,88 +135,110 @@ export function ServicesTab() {
   }
 
   async function handleDelete(service: Service) {
-    if (!window.confirm(`Excluir o serviço "${service.name}"?`)) return;
     const { error: err } = await supabase.from('services').delete().eq('id', service.id);
     if (!err) {
       setServices((prev) => prev.filter((s) => s.id !== service.id));
+      setConfirmDeleteId(null);
     }
   }
 
   return (
-    <div className="space-y-3.5">
-      <div className="flex items-center justify-between rounded-2xl border border-studio-border bg-white p-3.5">
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-studio-border bg-white p-4">
         <div>
-          <h2 className="text-sm font-bold text-studio-ink">Catálogo de serviços</h2>
-          <p className="text-xs text-studio-muted">
-            Defina preço, duração e percentual de sinal por serviço.
+          <h2 className="font-display text-2xl font-semibold leading-tight text-studio-primary">
+            Catálogo de serviços
+          </h2>
+          <p className="mt-1 text-xs text-studio-muted">
+            Defina preço, duração e percentual de sinal por procedimento.
           </p>
         </div>
-        <Button type="button" onClick={openNew} className="min-h-10 px-3 text-xs">
-          <Plus className="h-4 w-4" /> Novo serviço
+        <Button type="button" onClick={openNew} className="px-4 text-xs">
+          <Plus aria-hidden="true" className="h-4 w-4" /> Novo serviço
         </Button>
       </div>
 
       {showForm && (
         <form
           onSubmit={handleSave}
-          className="space-y-3 rounded-2xl border border-studio-primary/30 bg-white p-4 shadow-sm"
+          className="space-y-3.5 rounded-2xl border border-studio-primary/35 bg-white p-4"
         >
           <div className="flex items-center justify-between">
-            <h3 className="text-sm font-bold text-studio-primary">
+            <h3 className="font-display text-xl font-semibold text-studio-primary">
               {form.id ? 'Editar serviço' : 'Novo serviço'}
             </h3>
             <button
               type="button"
               onClick={() => setShowForm(false)}
-              className="rounded-lg p-1 text-studio-muted hover:bg-studio-card"
+              aria-label="Fechar formulário"
+              className="flex h-11 w-11 items-center justify-center rounded-xl text-studio-muted transition-[background-color,color] duration-150 hover:bg-studio-card hover:text-studio-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-studio-primary/35"
             >
-              <X className="h-4 w-4" />
+              <X aria-hidden="true" className="h-4 w-4" />
             </button>
           </div>
 
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-xs font-medium text-studio-ink">Nome *</label>
+              <label htmlFor="svc-name" className="mb-1.5 block text-xs font-medium text-studio-ink">
+                Nome *
+              </label>
               <input
+                id="svc-name"
                 type="text"
                 required
                 value={form.name}
                 onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
-                className="min-h-10 w-full rounded-xl border border-studio-border bg-studio-card px-3 text-sm outline-none focus:border-studio-primary focus:bg-white"
+                className={fieldClass}
               />
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-medium text-studio-ink">Categoria</label>
+              <label
+                htmlFor="svc-category"
+                className="mb-1.5 block text-xs font-medium text-studio-ink"
+              >
+                Categoria
+              </label>
               <input
+                id="svc-category"
                 type="text"
                 value={form.category}
                 onChange={(e) => setForm((f) => ({ ...f, category: e.target.value }))}
-                className="min-h-10 w-full rounded-xl border border-studio-border bg-studio-card px-3 text-sm outline-none focus:border-studio-primary focus:bg-white"
+                className={fieldClass}
               />
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-medium text-studio-ink">
+              <label
+                htmlFor="svc-price"
+                className="mb-1.5 block text-xs font-medium text-studio-ink"
+              >
                 Preço (R$) *
               </label>
               <input
+                id="svc-price"
                 type="text"
+                inputMode="decimal"
                 required
                 value={form.price_reais}
                 onChange={(e) => setForm((f) => ({ ...f, price_reais: e.target.value }))}
-                placeholder="80,00"
-                className="min-h-10 w-full rounded-xl border border-studio-border bg-studio-card px-3 text-sm outline-none focus:border-studio-primary focus:bg-white"
+                placeholder="80,00…"
+                className={`${fieldClass} tabular-nums`}
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-2 gap-2.5">
               <div>
-                <label className="mb-1 block text-xs font-medium text-studio-ink">
+                <label
+                  htmlFor="svc-duration"
+                  className="mb-1.5 block text-xs font-medium text-studio-ink"
+                >
                   Duração (min) *
                 </label>
                 <input
+                  id="svc-duration"
                   type="number"
+                  inputMode="numeric"
                   min={10}
                   step={5}
                   required
@@ -220,16 +246,21 @@ export function ServicesTab() {
                   onChange={(e) =>
                     setForm((f) => ({ ...f, duration_minutes: Number(e.target.value) }))
                   }
-                  className="min-h-10 w-full rounded-xl border border-studio-border bg-studio-card px-3 text-sm outline-none focus:border-studio-primary focus:bg-white"
+                  className={`${fieldClass} tabular-nums`}
                 />
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-medium text-studio-ink">
+                <label
+                  htmlFor="svc-deposit"
+                  className="mb-1.5 block text-xs font-medium text-studio-ink"
+                >
                   Sinal (%) *
                 </label>
                 <input
+                  id="svc-deposit"
                   type="number"
+                  inputMode="numeric"
                   min={0}
                   max={100}
                   required
@@ -237,35 +268,48 @@ export function ServicesTab() {
                   onChange={(e) =>
                     setForm((f) => ({ ...f, deposit_percent: Number(e.target.value) }))
                   }
-                  className="min-h-10 w-full rounded-xl border border-studio-border bg-studio-card px-3 text-sm outline-none focus:border-studio-primary focus:bg-white"
+                  className={`${fieldClass} tabular-nums`}
                 />
               </div>
             </div>
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-medium text-studio-ink">Descrição</label>
+            <label htmlFor="svc-desc" className="mb-1.5 block text-xs font-medium text-studio-ink">
+              Descrição
+            </label>
             <input
+              id="svc-desc"
               type="text"
               value={form.description}
               onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
-              placeholder="Breve descrição exibida para a cliente"
-              className="min-h-10 w-full rounded-xl border border-studio-border bg-studio-card px-3 text-sm outline-none focus:border-studio-primary focus:bg-white"
+              placeholder="Breve descrição exibida para a cliente…"
+              className={fieldClass}
             />
           </div>
 
-          <label className="flex items-center gap-2 text-xs font-medium text-studio-ink">
+          <label
+            htmlFor="svc-active"
+            className="flex min-h-11 cursor-pointer items-center gap-2.5 text-xs font-medium text-studio-ink"
+          >
             <input
+              id="svc-active"
               type="checkbox"
               checked={form.active}
               onChange={(e) => setForm((f) => ({ ...f, active: e.target.checked }))}
-              className="h-4 w-4 accent-studio-primary"
+              className="h-5 w-5 rounded accent-studio-primary"
             />
             Serviço ativo (visível no agendamento online)
           </label>
 
           {error && (
-            <p className="rounded-xl bg-rose-50 px-3 py-2 text-xs text-rose-700">{error}</p>
+            <p
+              role="alert"
+              aria-live="polite"
+              className="rounded-xl border border-[#F0CCD4] bg-[#FDF0F2] px-3.5 py-2.5 text-xs text-[#9A2E44]"
+            >
+              {error}
+            </p>
           )}
 
           <div className="flex justify-end gap-2">
@@ -273,72 +317,120 @@ export function ServicesTab() {
               Cancelar
             </Button>
             <Button type="submit" loading={saving}>
-              Salvar serviço
+              {saving ? 'Salvando…' : 'Salvar serviço'}
             </Button>
           </div>
         </form>
       )}
 
       {loading ? (
-        <div className="space-y-2">
+        <div className="space-y-2.5" aria-busy="true">
           {Array.from({ length: 3 }).map((_, i) => (
-            <div key={i} className="h-20 animate-pulse rounded-2xl bg-studio-card" />
+            <div
+              key={i}
+              className="h-24 animate-pulse rounded-2xl border border-studio-border/60 bg-white"
+            />
           ))}
         </div>
+      ) : services.length === 0 ? (
+        <div className="rounded-2xl border border-studio-border bg-white p-8 text-center">
+          <p className="font-display text-xl font-semibold text-studio-primary">
+            Nenhum serviço cadastrado
+          </p>
+          <p className="mt-1 text-xs text-studio-muted">
+            Toque em &ldquo;Novo serviço&rdquo; para começar a montar seu catálogo.
+          </p>
+        </div>
       ) : (
-        <div className="space-y-2">
-          {services.map((service) => (
-            <div
-              key={service.id}
-              className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-white p-3.5 ${
-                service.active ? 'border-studio-border' : 'border-studio-border/60 opacity-65'
-              }`}
-            >
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-2">
-                  <span className="text-sm font-bold text-studio-ink">{service.name}</span>
-                  <span className="rounded-full bg-studio-card px-2 py-0.5 text-[11px] font-medium text-studio-mauve">
-                    {service.category}
-                  </span>
+        <div className="space-y-2.5">
+          {services.map((service) => {
+            const isConfirmingDelete = confirmDeleteId === service.id;
+            return (
+              <div
+                key={service.id}
+                className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-white p-4 ${
+                  service.active ? 'border-studio-border' : 'border-studio-border/60 opacity-65'
+                }`}
+              >
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-baseline gap-2">
+                    <span className="text-[15px] font-semibold text-studio-ink">
+                      {service.name}
+                    </span>
+                    <span className="text-[11px] font-medium tracking-wide text-studio-mauve-deep uppercase">
+                      {service.category}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-xs text-studio-muted tabular-nums">
+                    <span>{formatDuration(service.duration_minutes)}</span>
+                    <span aria-hidden="true" className="mx-1.5 text-studio-rose">
+                      ·
+                    </span>
+                    <strong className="font-semibold text-studio-primary">
+                      {formatBRL(service.price_cents)}
+                    </strong>
+                    <span aria-hidden="true" className="mx-1.5 text-studio-rose">
+                      ·
+                    </span>
+                    <span>Sinal {service.deposit_percent}%</span>
+                  </p>
                 </div>
-                <p className="mt-0.5 text-xs text-studio-muted">
-                  {formatDuration(service.duration_minutes)} •{' '}
-                  <strong className="text-studio-primary">{formatBRL(service.price_cents)}</strong> •
-                  Sinal {service.deposit_percent}%
-                </p>
-              </div>
 
-              <div className="flex items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => toggleActive(service)}
-                  className={`min-h-9 rounded-lg border px-2.5 text-xs font-semibold ${
-                    service.active
-                      ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
-                      : 'border-studio-border bg-studio-card text-studio-muted'
-                  }`}
-                >
-                  {service.active ? 'Ativo' : 'Inativo'}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => openEdit(service)}
-                  aria-label="Editar serviço"
-                  className="flex h-9 w-9 items-center justify-center rounded-lg border border-studio-border bg-studio-card text-studio-ink hover:bg-white"
-                >
-                  <Pencil className="h-3.5 w-3.5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleDelete(service)}
-                  aria-label="Excluir serviço"
-                  className="flex h-9 w-9 items-center justify-center rounded-lg border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100"
-                >
-                  <Trash2 className="h-3.5 w-3.5" />
-                </button>
+                <div className="flex items-center gap-1.5">
+                  {isConfirmingDelete ? (
+                    <>
+                      <Button
+                        type="button"
+                        variant="danger"
+                        onClick={() => handleDelete(service)}
+                        className="px-3 text-xs"
+                      >
+                        Excluir
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        onClick={() => setConfirmDeleteId(null)}
+                        className="px-2.5 text-xs"
+                      >
+                        Voltar
+                      </Button>
+                    </>
+                  ) : (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => toggleActive(service)}
+                        className={`min-h-11 rounded-xl border px-3 text-xs font-semibold transition-[background-color,border-color] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-studio-primary/35 ${
+                          service.active
+                            ? 'border-[#CBE3D4] bg-[#EEF6F1] text-[#1F6A43]'
+                            : 'border-studio-border bg-studio-card text-studio-muted'
+                        }`}
+                      >
+                        {service.active ? 'Ativo' : 'Inativo'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => openEdit(service)}
+                        aria-label={`Editar ${service.name}`}
+                        className="flex h-11 w-11 items-center justify-center rounded-xl border border-studio-border bg-studio-card text-studio-ink transition-[border-color,background-color] duration-150 hover:border-studio-rose/70 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-studio-primary/35"
+                      >
+                        <Pencil aria-hidden="true" className="h-4 w-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setConfirmDeleteId(service.id)}
+                        aria-label={`Excluir ${service.name}`}
+                        className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#F0CCD4] bg-[#FDF0F2] text-[#9A2E44] transition-[background-color] duration-150 hover:bg-[#F9E0E6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-studio-primary/35"
+                      >
+                        <Trash2 aria-hidden="true" className="h-4 w-4" />
+                      </button>
+                    </>
+                  )}
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </div>

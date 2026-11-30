@@ -22,73 +22,84 @@ export function AdminLogin() {
     setLoading(false);
 
     if (authError) {
-      setError('E-mail ou senha inválidos.');
+      setError('E-mail ou senha inválidos. Confira os dados e tente novamente.');
     }
   }
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-sm flex-col justify-center px-4 py-8">
-      <div className="rounded-2xl border border-studio-border bg-white p-5 shadow-sm">
+    <main className="mx-auto flex min-h-screen max-w-sm flex-col justify-center px-4 py-10">
+      <div className="rounded-2xl border border-studio-border bg-white p-6">
         <div className="flex flex-col items-center text-center">
           <StudioLogo size="md" />
-          <h1 className="mt-3 font-display text-2xl font-bold text-studio-primary">
-            Painel Administrativo
+          <h1 className="mt-4 font-display text-3xl font-semibold text-studio-primary">
+            Painel do Studio
           </h1>
-          <p className="mt-0.5 text-xs text-studio-muted">
-            Acesso restrito — Studio Dinha Aquino
+          <p className="mt-1 text-xs text-studio-muted">
+            Acesso restrito · Studio Dinha Aquino
           </p>
         </div>
 
-        <form onSubmit={handleSubmit} className="mt-5 space-y-3">
+        <form onSubmit={handleSubmit} className="mt-6 space-y-3.5">
           <div>
-            <label htmlFor="admin-email" className="mb-1 block text-xs font-medium text-studio-ink">
+            <label htmlFor="admin-email" className="mb-1.5 block text-xs font-medium text-studio-ink">
               E-mail
             </label>
             <input
               id="admin-email"
+              name="email"
               type="email"
               required
+              spellCheck={false}
               autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="dinha@studio.com.br"
-              className="min-h-11 w-full rounded-xl border border-studio-border bg-studio-card px-3 text-sm text-studio-ink outline-none focus:border-studio-primary focus:bg-white"
+              placeholder="dinha@studio.com.br…"
+              className="min-h-12 w-full rounded-xl border border-studio-border bg-studio-card px-3.5 text-sm text-studio-ink transition-[background-color,border-color] duration-150 focus-visible:border-studio-primary focus-visible:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-studio-primary/20"
             />
           </div>
 
           <div>
-            <label htmlFor="admin-password" className="mb-1 block text-xs font-medium text-studio-ink">
+            <label
+              htmlFor="admin-password"
+              className="mb-1.5 block text-xs font-medium text-studio-ink"
+            >
               Senha
             </label>
             <input
               id="admin-password"
+              name="password"
               type="password"
               required
               autoComplete="current-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
-              className="min-h-11 w-full rounded-xl border border-studio-border bg-studio-card px-3 text-sm text-studio-ink outline-none focus:border-studio-primary focus:bg-white"
+              className="min-h-12 w-full rounded-xl border border-studio-border bg-studio-card px-3.5 text-sm text-studio-ink transition-[background-color,border-color] duration-150 focus-visible:border-studio-primary focus-visible:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-studio-primary/20"
             />
           </div>
 
           {error && (
-            <p className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700">
+            <p
+              role="alert"
+              aria-live="polite"
+              className="rounded-xl border border-[#F0CCD4] bg-[#FDF0F2] px-3.5 py-2.5 text-xs font-medium text-[#9A2E44]"
+            >
               {error}
             </p>
           )}
 
-          <Button type="submit" fullWidth loading={loading}>
-            <Lock className="h-4 w-4" /> Entrar no painel
+          <Button type="submit" fullWidth loading={loading} className="min-h-12">
+            <Lock aria-hidden="true" className="h-4 w-4" />
+            {loading ? 'Entrando…' : 'Entrar no painel'}
           </Button>
         </form>
       </div>
 
       <Link
         to="/"
-        className="mt-4 inline-flex items-center justify-center gap-1.5 text-xs font-medium text-studio-muted hover:text-studio-primary"
+        className="mt-4 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl text-xs font-medium text-studio-muted transition-[color] duration-150 hover:text-studio-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-studio-primary/35"
       >
-        <ArrowLeft className="h-3.5 w-3.5" /> Voltar para o agendamento
+        <ArrowLeft aria-hidden="true" className="h-3.5 w-3.5" /> Voltar para o agendamento
       </Link>
     </main>
   );

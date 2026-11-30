@@ -5,21 +5,72 @@
   --color-studio-card: #FAF7F3;
   --color-studio-surface: #FFFFFF;
   --color-studio-primary: #521D38;
-  --color-studio-primary-hover: #3F152B;
+  --color-studio-primary-hover: #3D1429;
   --color-studio-rose: #C58E7A;
   --color-studio-mauve: #965567;
+  --color-studio-mauve-deep: #783D4E;
   --color-studio-ink: #2B1722;
-  --color-studio-muted: #6E5661;
-  --color-studio-border: #E7DDD4;
+  --color-studio-muted: #654E58;
+  --color-studio-border: #E6DCD2;
 
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Cormorant Garamond", Georgia, serif;
 }
 
 @layer base {
+  html {
+    background-color: var(--color-studio-bg);
+    color: var(--color-studio-ink);
+    -webkit-tap-highlight-color: transparent;
+  }
+
   body {
     font-family: var(--font-sans);
     background-color: var(--color-studio-bg);
     color: var(--color-studio-ink);
+    text-rendering: optimizeLegibility;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    touch-action: manipulation;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@keyframes step-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-step-enter {
+  animation: step-enter 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-step-enter {
+    animation: none;
   }
 }

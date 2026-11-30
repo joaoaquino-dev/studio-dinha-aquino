@@ -1,4 +1,4 @@
-import { Check, Clock, Plus } from 'lucide-react';
+import { Check, Plus } from 'lucide-react';
 import { formatBRL, formatDuration } from '../../lib/format';
 import { calculateServiceDeposit } from '../../lib/scheduling';
 import type { Service } from '../../types/studio';
@@ -21,20 +21,38 @@ export function ServiceStep({ services, selectedIds, onToggle }: ServiceStepProp
 
   if (services.length === 0) {
     return (
-      <div className="rounded-2xl border border-studio-border bg-studio-card p-6 text-center text-sm text-studio-muted">
-        Nenhum serviço disponível para agendamento no momento.
+      <div className="rounded-2xl border border-studio-border bg-white p-8 text-center">
+        <p className="font-display text-xl font-semibold text-studio-primary">
+          Agenda temporariamente sem procedimentos
+        </p>
+        <p className="mt-1 text-xs text-studio-muted">
+          Entre em contato pelo WhatsApp do studio para consultar horários.
+        </p>
       </div>
     );
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
+      <div>
+        <h2 className="font-display text-2xl font-semibold leading-tight text-studio-primary">
+          Escolha seus procedimentos
+        </h2>
+        <p className="mt-1 text-xs text-studio-muted">
+          Você pode selecionar mais de um para fazer no mesmo horário.
+        </p>
+      </div>
+
       {categories.map((category) => (
-        <section key={category} className="space-y-2">
-          <h2 className="px-1 text-xs font-semibold tracking-wider text-studio-mauve uppercase">
-            {category}
-          </h2>
-          <div className="space-y-2">
+        <section key={category} className="space-y-2.5">
+          <div className="flex items-center gap-3">
+            <h3 className="text-[11px] font-semibold tracking-[0.14em] text-studio-mauve-deep uppercase">
+              {category}
+            </h3>
+            <span aria-hidden="true" className="h-px flex-1 bg-studio-rose/30" />
+          </div>
+
+          <div className="space-y-2.5">
             {grouped[category].map((service) => {
               const isSelected = selectedIds.includes(service.id);
               const depositCents = calculateServiceDeposit(
@@ -46,48 +64,57 @@ export function ServiceStep({ services, selectedIds, onToggle }: ServiceStepProp
                 <button
                   key={service.id}
                   type="button"
+                  aria-pressed={isSelected}
                   onClick={() => onToggle(service.id)}
-                  className={`flex w-full items-start justify-between gap-3 rounded-2xl border p-3.5 text-left transition ${
+                  className={`group flex w-full items-start justify-between gap-3.5 rounded-2xl border p-4 text-left transition-[background-color,border-color,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-studio-primary/35 focus-visible:ring-offset-2 focus-visible:ring-offset-studio-bg active:scale-[0.99] ${
                     isSelected
-                      ? 'border-studio-primary bg-white ring-1 ring-studio-primary/25 shadow-sm'
-                      : 'border-studio-border bg-studio-card hover:bg-white'
+                      ? 'border-studio-primary bg-studio-card'
+                      : 'border-studio-border bg-white hover:border-studio-rose/70'
                   }`}
                 >
                   <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2">
-                      <p className="text-sm font-semibold text-studio-ink">{service.name}</p>
-                    </div>
+                    <p className="text-[15px] font-semibold leading-snug text-studio-ink">
+                      {service.name}
+                    </p>
                     {service.description && (
-                      <p className="mt-0.5 text-xs leading-relaxed text-studio-muted">
+                      <p className="mt-1 text-xs leading-relaxed text-studio-muted">
                         {service.description}
                       </p>
                     )}
-                    <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
-                      <span className="inline-flex items-center gap-1 text-studio-muted">
-                        <Clock className="h-3.5 w-3.5 text-studio-rose" />
-                        {formatDuration(service.duration_minutes)}
-                      </span>
-                      <span className="font-semibold text-studio-primary">
-                        {formatBRL(service.price_cents)}
-                      </span>
+                    <p className="mt-2.5 text-xs text-studio-muted tabular-nums">
+                      <span>{formatDuration(service.duration_minutes)}</span>
                       {service.deposit_percent > 0 && (
-                        <span className="rounded-full bg-studio-rose/15 px-2 py-0.5 text-[11px] font-medium text-studio-primary">
-                          Sinal {service.deposit_percent}% ({formatBRL(depositCents)})
-                        </span>
+                        <>
+                          <span aria-hidden="true" className="mx-1.5 text-studio-rose">
+                            ·
+                          </span>
+                          <span>
+                            Sinal {service.deposit_percent}% ({formatBRL(depositCents)})
+                          </span>
+                        </>
                       )}
-                    </div>
+                    </p>
                   </div>
 
-                  <span
-                    aria-hidden="true"
-                    className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition ${
-                      isSelected
-                        ? 'border-studio-primary bg-studio-primary text-white'
-                        : 'border-studio-border bg-white text-studio-primary'
-                    }`}
-                  >
-                    {isSelected ? <Check className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
-                  </span>
+                  <div className="flex shrink-0 flex-col items-end gap-2.5">
+                    <span className="text-[15px] font-semibold text-studio-primary tabular-nums">
+                      {formatBRL(service.price_cents)}
+                    </span>
+                    <span
+                      aria-hidden="true"
+                      className={`flex h-8 w-8 items-center justify-center rounded-full border transition-[background-color,border-color,color] duration-150 ${
+                        isSelected
+                          ? 'border-studio-primary bg-studio-primary text-white'
+                          : 'border-studio-border bg-studio-card text-studio-primary group-hover:border-studio-rose'
+                      }`}
+                    >
+                      {isSelected ? (
+                        <Check className="h-4 w-4" />
+                      ) : (
+                        <Plus className="h-4 w-4" />
+                      )}
+                    </span>
+                  </div>
                 </button>
               );
             })}

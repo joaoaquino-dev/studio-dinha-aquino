@@ -1,4 +1,4 @@
-import { QrCode, Save } from 'lucide-react';
+import { Save } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { cleanDigits } from '../../lib/format';
 import { supabase } from '../../lib/supabase';
@@ -9,6 +9,9 @@ interface SettingsTabProps {
   settings: StudioSettings;
   onSettingsUpdated: (next: StudioSettings) => void;
 }
+
+const fieldClass =
+  'min-h-12 w-full rounded-xl border border-studio-border bg-studio-card px-3.5 text-sm text-studio-ink transition-[background-color,border-color] duration-150 focus-visible:border-studio-primary focus-visible:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-studio-primary/20';
 
 export function SettingsTab({ settings, onSettingsUpdated }: SettingsTabProps) {
   const [form, setForm] = useState({
@@ -55,115 +58,150 @@ export function SettingsTab({ settings, onSettingsUpdated }: SettingsTabProps) {
     }
 
     onSettingsUpdated(data as StudioSettings);
-    setFeedback({ type: 'ok', text: 'Configurações salvas com sucesso!' });
+    setFeedback({ type: 'ok', text: 'Configurações salvas.' });
     setTimeout(() => setFeedback(null), 3000);
   }
 
   return (
     <form
       onSubmit={handleSubmit}
-      className="space-y-4 rounded-2xl border border-studio-border bg-white p-4"
+      className="space-y-5 rounded-2xl border border-studio-border bg-white p-4"
     >
-      <div className="flex items-center gap-2">
-        <QrCode className="h-4 w-4 text-studio-primary" />
-        <h2 className="text-sm font-bold text-studio-ink">Chave Pix e dados do Studio</h2>
+      <div>
+        <h2 className="font-display text-2xl font-semibold leading-tight text-studio-primary">
+          Pix e dados do studio
+        </h2>
+        <p className="mt-1 text-xs text-studio-muted">
+          Essas informações aparecem no cabeçalho, no Pix Copia e Cola e no WhatsApp.
+        </p>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid gap-3.5 sm:grid-cols-2">
         <div className="sm:col-span-2">
-          <label className="mb-1 block text-xs font-medium text-studio-ink">
+          <label htmlFor="set-pix-key" className="mb-1.5 block text-xs font-medium text-studio-ink">
             Chave Pix (CPF, CNPJ, telefone, e-mail ou aleatória)
           </label>
           <input
+            id="set-pix-key"
             type="text"
+            spellCheck={false}
             value={form.pix_key}
             onChange={(e) => setForm((f) => ({ ...f, pix_key: e.target.value }))}
-            placeholder="Ex.: +5561999999999 ou email@dominio.com"
-            className="min-h-11 w-full rounded-xl border border-studio-border bg-studio-card px-3 text-sm outline-none focus:border-studio-primary focus:bg-white"
+            placeholder="Ex.: +5561999999999 ou email@dominio.com…"
+            className={fieldClass}
           />
         </div>
 
         <div>
-          <label className="mb-1 block text-xs font-medium text-studio-ink">
+          <label
+            htmlFor="set-pix-recipient"
+            className="mb-1.5 block text-xs font-medium text-studio-ink"
+          >
             Nome do recebedor (Pix)
           </label>
           <input
+            id="set-pix-recipient"
             type="text"
             maxLength={25}
             value={form.pix_recipient_name}
             onChange={(e) => setForm((f) => ({ ...f, pix_recipient_name: e.target.value }))}
-            className="min-h-11 w-full rounded-xl border border-studio-border bg-studio-card px-3 text-sm outline-none focus:border-studio-primary focus:bg-white"
+            className={fieldClass}
           />
         </div>
 
         <div>
-          <label className="mb-1 block text-xs font-medium text-studio-ink">
+          <label
+            htmlFor="set-pix-city"
+            className="mb-1.5 block text-xs font-medium text-studio-ink"
+          >
             Cidade do recebedor (Pix)
           </label>
           <input
+            id="set-pix-city"
             type="text"
             maxLength={15}
             value={form.pix_city}
             onChange={(e) => setForm((f) => ({ ...f, pix_city: e.target.value }))}
-            className="min-h-11 w-full rounded-xl border border-studio-border bg-studio-card px-3 text-sm outline-none focus:border-studio-primary focus:bg-white"
+            className={fieldClass}
           />
         </div>
 
         <div>
-          <label className="mb-1 block text-xs font-medium text-studio-ink">
-            WhatsApp do Studio (com DDI 55 + DDD)
+          <label
+            htmlFor="set-whatsapp"
+            className="mb-1.5 block text-xs font-medium text-studio-ink"
+          >
+            WhatsApp do Studio (DDI 55 + DDD)
           </label>
           <input
+            id="set-whatsapp"
             type="tel"
+            inputMode="tel"
             value={form.whatsapp_number}
             onChange={(e) => setForm((f) => ({ ...f, whatsapp_number: e.target.value }))}
-            placeholder="5561999999999"
-            className="min-h-11 w-full rounded-xl border border-studio-border bg-studio-card px-3 text-sm outline-none focus:border-studio-primary focus:bg-white"
+            placeholder="5561999999999…"
+            className={`${fieldClass} tabular-nums`}
           />
         </div>
 
         <div>
-          <label className="mb-1 block text-xs font-medium text-studio-ink">
-            Prazo cancelamento sem estorno (horas)
+          <label
+            htmlFor="set-cancel-hours"
+            className="mb-1.5 block text-xs font-medium text-studio-ink"
+          >
+            Cancelamento sem estorno (horas)
           </label>
           <input
+            id="set-cancel-hours"
             type="number"
+            inputMode="numeric"
             min={0}
             value={form.cancellation_hours}
             onChange={(e) =>
               setForm((f) => ({ ...f, cancellation_hours: Number(e.target.value) }))
             }
-            className="min-h-11 w-full rounded-xl border border-studio-border bg-studio-card px-3 text-sm outline-none focus:border-studio-primary focus:bg-white"
+            className={`${fieldClass} tabular-nums`}
           />
         </div>
 
         <div>
-          <label className="mb-1 block text-xs font-medium text-studio-ink">Nome do Studio</label>
+          <label
+            htmlFor="set-studio-name"
+            className="mb-1.5 block text-xs font-medium text-studio-ink"
+          >
+            Nome do Studio
+          </label>
           <input
+            id="set-studio-name"
             type="text"
             value={form.studio_name}
             onChange={(e) => setForm((f) => ({ ...f, studio_name: e.target.value }))}
-            className="min-h-11 w-full rounded-xl border border-studio-border bg-studio-card px-3 text-sm outline-none focus:border-studio-primary focus:bg-white"
+            className={fieldClass}
           />
         </div>
 
         <div>
-          <label className="mb-1 block text-xs font-medium text-studio-ink">Endereço</label>
+          <label htmlFor="set-address" className="mb-1.5 block text-xs font-medium text-studio-ink">
+            Endereço
+          </label>
           <input
+            id="set-address"
             type="text"
             value={form.address}
             onChange={(e) => setForm((f) => ({ ...f, address: e.target.value }))}
-            className="min-h-11 w-full rounded-xl border border-studio-border bg-studio-card px-3 text-sm outline-none focus:border-studio-primary focus:bg-white"
+            className={fieldClass}
           />
         </div>
       </div>
 
       {feedback && (
         <p
-          className={`rounded-xl px-3 py-2 text-xs font-medium ${
+          role="status"
+          aria-live="polite"
+          className={`rounded-xl border px-3.5 py-2.5 text-xs font-medium ${
             feedback.type === 'ok'
-              ? 'bg-emerald-50 text-emerald-700'
-              : 'bg-rose-50 text-rose-700'
+              ? 'border-[#CBE3D4] bg-[#EEF6F1] text-[#1F6A43]'
+              : 'border-[#F0CCD4] bg-[#FDF0F2] text-[#9A2E44]'
           }`}
         >
           {feedback.text}
@@ -172,7 +210,8 @@ export function SettingsTab({ settings, onSettingsUpdated }: SettingsTabProps) {
 
       <div className="flex justify-end">
         <Button type="submit" loading={saving}>
-          <Save className="h-4 w-4" /> Salvar alterações
+          <Save aria-hidden="true" className="h-4 w-4" />
+          {saving ? 'Salvando…' : 'Salvar alterações'}
         </Button>
       </div>
     </form>

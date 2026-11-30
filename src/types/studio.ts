@@ -115,18 +115,18 @@ export const STATUS_META: Record<
 > = {
   awaiting_deposit: {
     label: 'Aguardando sinal',
-    badgeClass: 'bg-amber-100 text-amber-800 border-amber-200',
+    badgeClass: 'bg-[#FDF4E7] text-[#8A5314] border-[#EED6B3]',
   },
   confirmed: {
-    label: 'Sinal confirmado',
-    badgeClass: 'bg-emerald-100 text-emerald-800 border-emerald-200',
+    label: 'Confirmado',
+    badgeClass: 'bg-[#EEF6F1] text-[#1F6A43] border-[#CBE3D4]',
   },
   completed: {
     label: 'Concluído',
-    badgeClass: 'bg-neutral-100 text-neutral-700 border-neutral-200',
+    badgeClass: 'bg-studio-card text-studio-muted border-studio-border',
   },
   cancelled: {
     label: 'Cancelado',
-    badgeClass: 'bg-rose-100 text-rose-700 border-rose-200',
+    badgeClass: 'bg-[#FDF0F2] text-[#9A2E44] border-[#F0CCD4]',
   },
 };

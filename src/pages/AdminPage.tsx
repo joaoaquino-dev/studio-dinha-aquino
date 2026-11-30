@@ -16,6 +16,7 @@ import { RemindersTab } from '../components/admin/RemindersTab';
 import { ScheduleTab } from '../components/admin/ScheduleTab';
 import { ServicesTab } from '../components/admin/ServicesTab';
 import { SettingsTab } from '../components/admin/SettingsTab';
+import { Button } from '../components/ui/Button';
 import { StudioLogo } from '../components/ui/StudioLogo';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import type { StudioSettings } from '../types/studio';
@@ -78,9 +79,9 @@ export function AdminPage() {
 
   if (!isSupabaseConfigured) {
     return (
-      <main className="mx-auto flex min-h-screen max-w-md flex-col items-center justify-center px-4 text-center">
+      <main className="mx-auto flex min-h-screen max-w-md flex-col items-center justify-center px-5 text-center">
         <StudioLogo size="md" />
-        <p className="mt-3 text-sm text-studio-muted">
+        <p className="mt-4 text-sm text-studio-muted">
           Configure o <code className="font-mono text-studio-primary">.env</code> com as credenciais
           do Supabase para acessar o painel administrativo.
         </p>
@@ -90,9 +91,10 @@ export function AdminPage() {
 
   if (authLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center text-sm text-studio-muted">
-        Verificando sessão...
-      </div>
+      <main className="flex min-h-screen flex-col items-center justify-center gap-3 px-4 text-center">
+        <StudioLogo size="sm" />
+        <p className="text-xs font-medium text-studio-muted">Verificando sessão…</p>
+      </main>
     );
   }
 
@@ -102,73 +104,81 @@ export function AdminPage() {
 
   if (isAdmin === false) {
     return (
-      <main className="mx-auto flex min-h-screen max-w-sm flex-col items-center justify-center px-4 text-center">
+      <main className="mx-auto flex min-h-screen max-w-sm flex-col items-center justify-center px-5 text-center">
         <StudioLogo size="md" />
-        <p className="mt-3 text-sm font-semibold text-studio-primary">
-          Conta sem permissão administrativa
+        <h1 className="mt-4 font-display text-2xl font-semibold text-studio-primary">
+          Conta sem permissão
+        </h1>
+        <p className="mt-1 text-xs leading-relaxed text-studio-muted">
+          O e-mail <strong className="text-studio-ink">{session.user.email}</strong> não está
+          autorizado no painel do Studio Dinha Aquino.
         </p>
-        <p className="mt-1 text-xs text-studio-muted">
-          O e-mail <strong>{session.user.email}</strong> não está autorizado no painel do Studio Dinha Aquino.
-        </p>
-        <button
-          type="button"
-          onClick={() => supabase.auth.signOut()}
-          className="mt-4 min-h-11 rounded-xl bg-studio-primary px-4 text-xs font-semibold text-white"
-        >
+        <Button type="button" onClick={() => supabase.auth.signOut()} className="mt-5">
           Sair e entrar com outra conta
-        </button>
+        </Button>
       </main>
     );
   }
 
   return (
     <div className="min-h-screen bg-studio-bg pb-12">
-      <header className="sticky top-0 z-20 border-b border-studio-border bg-studio-card/95 backdrop-blur">
+      <header className="sticky top-0 z-20 border-b border-studio-border bg-studio-card/95 backdrop-blur-md">
         <div className="mx-auto flex max-w-4xl items-center justify-between gap-3 px-4 py-3">
-          <div className="flex items-center gap-2.5">
+          <div className="flex min-w-0 items-center gap-3">
             <StudioLogo size="sm" />
-            <div>
-              <h1 className="font-display text-lg font-bold leading-tight text-studio-primary">
+            <div className="min-w-0">
+              <h1
+                translate="no"
+                className="truncate font-display text-xl font-semibold leading-tight text-studio-primary"
+              >
                 Studio Dinha Aquino
               </h1>
-              <p className="text-[11px] text-studio-muted">Painel Administrativo</p>
+              <p className="text-[11px] font-medium text-studio-muted">Painel Administrativo</p>
             </div>
           </div>
 
           <div className="flex items-center gap-2">
             <Link
               to="/"
-              className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-studio-border bg-white px-3 text-xs font-semibold text-studio-ink hover:bg-studio-card"
+              aria-label="Ver página pública de agendamento"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-xl border border-studio-border bg-white px-3 text-xs font-semibold text-studio-ink transition-[border-color,background-color] duration-150 hover:border-studio-rose/70 hover:bg-studio-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-studio-primary/35"
             >
-              <ExternalLink className="h-3.5 w-3.5 text-studio-rose" />
-              <span className="hidden sm:inline">Ver página pública</span>
+              <ExternalLink aria-hidden="true" className="h-4 w-4 text-studio-rose" />
+              <span className="hidden sm:inline">Página pública</span>
             </Link>
             <button
               type="button"
               onClick={() => supabase.auth.signOut()}
-              className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-studio-border bg-white px-3 text-xs font-semibold text-studio-muted hover:text-rose-700"
+              aria-label="Sair do painel"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-xl border border-studio-border bg-white px-3 text-xs font-semibold text-studio-muted transition-[border-color,color] duration-150 hover:border-rose-200 hover:text-rose-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-studio-primary/35"
             >
-              <LogOut className="h-3.5 w-3.5" />
+              <LogOut aria-hidden="true" className="h-4 w-4" />
               <span className="hidden sm:inline">Sair</span>
             </button>
           </div>
         </div>
 
-        <nav className="mx-auto flex max-w-4xl gap-1 overflow-x-auto px-4 pb-2.5">
+        <nav
+          role="tablist"
+          aria-label="Seções do painel"
+          className="no-scrollbar mx-auto flex max-w-4xl gap-1.5 overflow-x-auto px-4 pb-3"
+        >
           {TABS.map(({ key, label, icon: Icon }) => {
             const active = tab === key;
             return (
               <button
                 key={key}
                 type="button"
+                role="tab"
+                aria-selected={active}
                 onClick={() => setTab(key)}
-                className={`inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-xl px-3 text-xs font-semibold transition ${
+                className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl border px-3.5 text-xs font-semibold transition-[background-color,border-color,color] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-studio-primary/35 ${
                   active
-                    ? 'bg-studio-primary text-white shadow-sm'
-                    : 'bg-white text-studio-muted hover:text-studio-ink'
+                    ? 'border-studio-primary bg-studio-primary text-white'
+                    : 'border-studio-border bg-white text-studio-muted hover:border-studio-rose/70 hover:text-studio-ink'
                 }`}
               >
-                <Icon className="h-3.5 w-3.5" />
+                <Icon aria-hidden="true" className="h-3.5 w-3.5" />
                 {label}
               </button>
             );
@@ -176,19 +186,21 @@ export function AdminPage() {
         </nav>
       </header>
 
-      <main className="mx-auto max-w-4xl px-4 pt-4">
-        {tab === 'agenda' && <AgendaTab />}
-        {tab === 'reminders' && settings && <RemindersTab settings={settings} />}
-        {tab === 'services' && <ServicesTab />}
-        {tab === 'schedule' && settings && (
-          <ScheduleTab settings={settings} onSettingsUpdated={setSettings} />
-        )}
-        {tab === 'settings' && settings && (
-          <SettingsTab settings={settings} onSettingsUpdated={setSettings} />
-        )}
-        {tab !== 'agenda' && tab !== 'services' && !settings && (
-          <div className="h-32 animate-pulse rounded-2xl bg-studio-card" />
-        )}
+      <main className="mx-auto max-w-4xl px-4 pt-5">
+        <div key={tab} className="animate-step-enter">
+          {tab === 'agenda' && <AgendaTab />}
+          {tab === 'reminders' && settings && <RemindersTab settings={settings} />}
+          {tab === 'services' && <ServicesTab />}
+          {tab === 'schedule' && settings && (
+            <ScheduleTab settings={settings} onSettingsUpdated={setSettings} />
+          )}
+          {tab === 'settings' && settings && (
+            <SettingsTab settings={settings} onSettingsUpdated={setSettings} />
+          )}
+          {tab !== 'agenda' && tab !== 'services' && !settings && (
+            <div className="h-36 animate-pulse rounded-2xl border border-studio-border/60 bg-white" />
+          )}
+        </div>
       </main>
     </div>
   );
