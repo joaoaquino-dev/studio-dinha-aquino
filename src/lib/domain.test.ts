@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { buildPixPayload, crc16Ccitt } from './pix';
+import { formatPhoneInput, parseReaisToCents } from './format';
+import { buildPixPayload, crc16Ccitt, normalizePixKey } from './pix';
 import { calculateServicesSummary, generateAvailableSlots } from './scheduling';
 import { buildWhatsAppUrl } from './whatsapp';
 import type { BusinessHoursMap, BusyInterval } from '../types/studio';
@@ -107,5 +108,55 @@ describe('buildWhatsAppUrl', () => {
   it('normaliza telefone brasileiro adicionando DDI 55 e codifica mensagem', () => {
     const url = buildWhatsAppUrl('(61) 99999-8888', 'Olá Dinha!');
     expect(url).toBe('https://wa.me/5561999998888?text=Ol%C3%A1%20Dinha!');
+  });
+});
+
+describe('bordas de celular, dinheiro, fuso e Pix', () => {
+  it('remove prefixo +55 no autofill de celular sem cortar os últimos dígitos', () => {
+    expect(formatPhoneInput('+55 (61) 99999-8888')).toBe('(61) 99999-8888');
+    expect(formatPhoneInput('5561999998888')).toBe('(61) 99999-8888');
+    expect(formatPhoneInput('61999998888')).toBe('(61) 99999-8888');
+  });
+
+  it('converte preço em reais com vírgula ou ponto decimal corretamente', () => {
+    expect(parseReaisToCents('80,50')).toBe(8050);
+    expect(parseReaisToCents('80.50')).toBe(8050);
+    expect(parseReaisToCents('80.00')).toBe(8000);
+    expect(parseReaisToCents('1.250,50')).toBe(125050);
+    expect(parseReaisToCents('120')).toBe(12000);
+    expect(parseReaisToCents('')).toBe(0);
+  });
+
+  it('bloqueia datas passadas em generateAvailableSlots', () => {
+    const slots = generateAvailableSlots({
+      dateISO: '2026-11-29',
+      durationMinutes: 60,
+      businessHours: defaultHours,
+      busyIntervals: [],
+      intervalMinutes: 30,
+      now: new Date('2026-11-30T12:00:00-03:00'),
+    });
+    expect(slots).toEqual([]);
+  });
+
+  it('normaliza chaves Pix de telefone, CPF, e-mail e aleatória', () => {
+    expect(normalizePixKey('(61) 99999-8888')).toBe('+5561999998888');
+    expect(normalizePixKey('+55 (61) 99999-8888')).toBe('+5561999998888');
+    expect(normalizePixKey('123.456.789-00')).toBe('12345678900');
+    expect(normalizePixKey('dinha@studio.com.br')).toBe('dinha@studio.com.br');
+    expect(normalizePixKey('550e8400-e29b-41d4-a716-446655440000')).toBe(
+      '550e8400-e29b-41d4-a716-446655440000',
+    );
+  });
+
+  it('retorna string vazia quando chave Pix está vazia', () => {
+    expect(
+      buildPixPayload({
+        pixKey: '   ',
+        recipientName: 'Studio Dinha Aquino',
+        city: 'Brasília',
+        amountCents: 5000,
+      }),
+    ).toBe('');
   });
 });

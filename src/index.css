@@ -56,6 +56,25 @@
   scrollbar-width: none;
 }
 
+.studio-input {
+  width: 100%;
+  border-radius: 0.75rem;
+  border: 1px solid var(--color-studio-border);
+  background-color: var(--color-studio-card);
+  font-size: 0.875rem;
+  color: var(--color-studio-ink);
+  transition: background-color 150ms, border-color 150ms;
+}
+.studio-input::placeholder {
+  color: color-mix(in srgb, var(--color-studio-muted) 70%, transparent);
+}
+.studio-input:focus-visible {
+  border-color: var(--color-studio-primary);
+  background-color: #ffffff;
+  outline: none;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-studio-primary) 20%, transparent);
+}
+
 .editorial-wine-surface {
   background-color: #521D38;
   background-image:

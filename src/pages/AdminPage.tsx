@@ -6,9 +6,10 @@ import {
   ExternalLink,
   LogOut,
   QrCode,
+  RefreshCw,
   Scissors,
 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AdminLogin } from '../components/admin/AdminLogin';
 import { AgendaTab } from '../components/admin/AgendaTab';
@@ -35,6 +36,7 @@ export function AdminPage() {
   const [session, setSession] = useState<Session | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
   const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
+  const [adminCheckError, setAdminCheckError] = useState<string | null>(null);
   const [tab, setTab] = useState<AdminTab>('agenda');
   const [settings, setSettings] = useState<StudioSettings | null>(null);
 
@@ -58,24 +60,29 @@ export function AdminPage() {
     return () => subscription.unsubscribe();
   }, []);
 
+  const checkAdminAccess = useCallback(async (userId: string) => {
+    setIsAdmin(null);
+    setAdminCheckError(null);
+    const [adminRes, settingsRes] = await Promise.all([
+      supabase.from('admin_users').select('user_id').eq('user_id', userId).maybeSingle(),
+      supabase.from('studio_settings').select('*').eq('id', 1).single(),
+    ]);
+    if (adminRes.error) {
+      setAdminCheckError('Não foi possível verificar suas permissões agora. Verifique a conexão.');
+      return;
+    }
+    setIsAdmin(Boolean(adminRes.data));
+    if (settingsRes.data) setSettings(settingsRes.data as StudioSettings);
+  }, []);
+
   useEffect(() => {
     if (!session) {
       setIsAdmin(null);
+      setAdminCheckError(null);
       return;
     }
-    let cancelled = false;
-    Promise.all([
-      supabase.from('admin_users').select('user_id').eq('user_id', session.user.id).maybeSingle(),
-      supabase.from('studio_settings').select('*').eq('id', 1).single(),
-    ]).then(([adminRes, settingsRes]) => {
-      if (cancelled) return;
-      setIsAdmin(Boolean(adminRes.data));
-      if (settingsRes.data) setSettings(settingsRes.data as StudioSettings);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [session]);
+    checkAdminAccess(session.user.id);
+  }, [session, checkAdminAccess]);
 
   if (!isSupabaseConfigured) {
     return (
@@ -89,17 +96,39 @@ export function AdminPage() {
     );
   }
 
-  if (authLoading) {
+  if (authLoading || (session && isAdmin === null && !adminCheckError)) {
     return (
       <main className="flex min-h-screen flex-col items-center justify-center gap-3 px-4 text-center">
         <StudioLogo size="sm" />
-        <p className="text-xs font-medium text-studio-muted">Verificando sessão…</p>
+        <p className="text-xs font-medium text-studio-muted">
+          {authLoading ? 'Verificando sessão…' : 'Verificando permissões…'}
+        </p>
       </main>
     );
   }
 
   if (!session) {
     return <AdminLogin />;
+  }
+
+  if (adminCheckError) {
+    return (
+      <main className="mx-auto flex min-h-screen max-w-sm flex-col items-center justify-center px-5 text-center">
+        <StudioLogo size="md" />
+        <h1 className="mt-4 font-display text-2xl font-semibold text-studio-primary">
+          Falha de conexão
+        </h1>
+        <p className="mt-1 text-xs leading-relaxed text-studio-muted">{adminCheckError}</p>
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() => checkAdminAccess(session.user.id)}
+          className="mt-5"
+        >
+          <RefreshCw aria-hidden="true" className="h-4 w-4" /> Tentar novamente
+        </Button>
+      </main>
+    );
   }
 
   if (isAdmin === false) {

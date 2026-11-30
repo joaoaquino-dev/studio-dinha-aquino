@@ -1,7 +1,7 @@
 import { Check, Copy, MessageCircle, RotateCcw } from 'lucide-react';
 import { useState } from 'react';
-import { formatBRL, formatDateBR, formatWeekdayShort, shortTime } from '../../lib/format';
-import { buildPixPayload } from '../../lib/pix';
+import { cleanDigits, formatBRL, formatDateBR, formatWeekdayShort, shortTime } from '../../lib/format';
+import { buildPixPayload, normalizePixKey } from '../../lib/pix';
 import { buildDepositProofMessage, buildWhatsAppUrl } from '../../lib/whatsapp';
 import type { PublicBookingResult, StudioSettings } from '../../types/studio';
 import { Button } from '../ui/Button';
@@ -44,18 +44,28 @@ export function PixSuccessStep({ booking, settings, onNewBooking }: PixSuccessSt
   const [copiedType, setCopiedType] = useState<'code' | 'key' | null>(null);
   const [copyFailed, setCopyFailed] = useState(false);
 
-  const pixPayload = buildPixPayload({
-    pixKey: settings.pix_key,
-    recipientName: settings.pix_recipient_name || settings.studio_name,
-    city: settings.pix_city || 'BRASILIA',
-    amountCents: booking.deposit_cents,
-    txid: booking.id.replace(/-/g, '').slice(0, 16).toUpperCase(),
-  });
+  const requiresDeposit = booking.deposit_cents > 0;
+  const normalizedKey = normalizePixKey(settings.pix_key);
+  const hasWhatsapp = cleanDigits(settings.whatsapp_number).length >= 10;
 
-  const whatsappUrl = buildWhatsAppUrl(
-    settings.whatsapp_number,
-    buildDepositProofMessage(booking, settings.studio_name),
-  );
+  const pixPayload = requiresDeposit
+    ? buildPixPayload({
+        pixKey: settings.pix_key,
+        recipientName: settings.pix_recipient_name || settings.studio_name,
+        city: settings.pix_city || 'BRASILIA',
+        amountCents: booking.deposit_cents,
+        txid: booking.id.replace(/-/g, '').slice(0, 16).toUpperCase(),
+      })
+    : '';
+
+  const whatsappUrl = hasWhatsapp
+    ? buildWhatsAppUrl(
+        settings.whatsapp_number,
+        requiresDeposit
+          ? buildDepositProofMessage(booking, settings.studio_name)
+          : `Olá! Acabei de agendar no *${settings.studio_name}* para ${formatDateBR(booking.appointment_date)} às ${shortTime(booking.start_time)} (${booking.client_name}).`,
+      )
+    : '';
 
   async function handleCopy(text: string, type: 'code' | 'key') {
     setCopyFailed(false);
@@ -76,10 +86,18 @@ export function PixSuccessStep({ booking, settings, onNewBooking }: PixSuccessSt
             <StudioLogo size="sm" tone="dark" />
           </div>
           <p className="mt-3 text-[10px] font-semibold tracking-[0.24em] text-studio-rose-soft uppercase">
-            Pré-reserva registrada
+            {requiresDeposit ? 'Pré-reserva registrada' : 'Agendamento confirmado'}
           </p>
           <h2 className="mt-1.5 font-display text-[34px] font-medium leading-[1.02] text-white">
-            Seu horário está <span className="italic text-studio-rose-soft">pré-reservado</span>
+            {requiresDeposit ? (
+              <>
+                Seu horário está <span className="italic text-studio-rose-soft">pré-reservado</span>
+              </>
+            ) : (
+              <>
+                Seu horário está <span className="italic text-studio-rose-soft">confirmado</span>
+              </>
+            )}
           </h2>
 
           <div
@@ -96,125 +114,137 @@ export function PixSuccessStep({ booking, settings, onNewBooking }: PixSuccessSt
           </p>
 
           <div className="mt-5 flex items-center justify-between border-t border-dashed border-studio-rose/40 pt-3.5 text-xs tabular-nums">
-            <span className="text-white/75">Sinal para confirmar</span>
+            <span className="text-white/75">
+              {requiresDeposit ? 'Sinal para confirmar' : 'Valor no atendimento'}
+            </span>
             <span className="font-display text-2xl font-semibold text-studio-rose-soft">
+              {formatBRL(requiresDeposit ? booking.deposit_cents : booking.total_price_cents)}
+            </span>
+          </div>
+        </div>
+      </section>
+
+      {requiresDeposit && (
+        <section className="space-y-3.5 rounded-2xl border border-studio-border bg-white p-4">
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <span
+                aria-hidden="true"
+                className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-studio-primary text-xs font-semibold text-white tabular-nums"
+              >
+                1
+              </span>
+              <div>
+                <h3 className="text-sm font-semibold text-studio-ink">Pague o sinal via Pix</h3>
+                <p className="text-xs text-studio-muted">Valor já preenchido no Copia e Cola</p>
+              </div>
+            </div>
+            <span className="shrink-0 text-base font-bold text-studio-primary tabular-nums">
               {formatBRL(booking.deposit_cents)}
             </span>
           </div>
-        </div>
-      </section>
 
-      <section className="space-y-3.5 rounded-2xl border border-studio-border bg-white p-4">
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <span
-              aria-hidden="true"
-              className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-studio-primary text-xs font-semibold text-white tabular-nums"
-            >
-              1
-            </span>
-            <div>
-              <h3 className="text-sm font-semibold text-studio-ink">Pague o sinal via Pix</h3>
-              <p className="text-xs text-studio-muted">Valor já preenchido no Copia e Cola</p>
-            </div>
-          </div>
-          <span className="shrink-0 text-base font-bold text-studio-primary tabular-nums">
-            {formatBRL(booking.deposit_cents)}
-          </span>
-        </div>
-
-        {pixPayload ? (
-          <>
-            <Button
-              type="button"
-              variant="primary"
-              fullWidth
-              onClick={() => handleCopy(pixPayload, 'code')}
-              className="min-h-12"
-            >
-              {copiedType === 'code' ? (
-                <>
-                  <Check aria-hidden="true" className="h-4 w-4" /> Código Pix copiado
-                </>
-              ) : (
-                <>
-                  <Copy aria-hidden="true" className="h-4 w-4" /> Copiar Pix Copia e Cola
-                </>
-              )}
-            </Button>
-
-            <div aria-live="polite" className="sr-only">
-              {copiedType === 'code' && 'Código Pix copiado para a área de transferência.'}
-              {copiedType === 'key' && 'Chave Pix copiada para a área de transferência.'}
-            </div>
-
-            {copyFailed && (
-              <p
-                role="alert"
-                className="rounded-xl border border-[#F0CCD4] bg-[#FDF0F2] px-3 py-2 text-xs text-[#9A2E44]"
-              >
-                Não foi possível copiar automaticamente neste navegador. Toque em &ldquo;Ver código
-                Pix completo&rdquo; abaixo para selecionar e copiar.
-              </p>
-            )}
-
-            <div className="flex items-center justify-between gap-2 rounded-xl border border-studio-border bg-studio-card pl-3.5 pr-1.5 py-1">
-              <div className="min-w-0">
-                <p className="text-[11px] text-studio-muted">Chave Pix</p>
-                <p className="truncate text-xs font-semibold text-studio-ink">{settings.pix_key}</p>
-              </div>
-              <button
+          {pixPayload ? (
+            <>
+              <Button
                 type="button"
-                onClick={() => handleCopy(settings.pix_key, 'key')}
-                className="inline-flex min-h-11 shrink-0 items-center rounded-lg px-3 text-xs font-semibold text-studio-primary transition-[background-color] duration-150 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-studio-primary/35"
+                variant="primary"
+                fullWidth
+                onClick={() => handleCopy(pixPayload, 'code')}
+                className="min-h-12"
               >
-                {copiedType === 'key' ? 'Copiada' : 'Copiar chave'}
-              </button>
-            </div>
+                {copiedType === 'code' ? (
+                  <>
+                    <Check aria-hidden="true" className="h-4 w-4" /> Código Pix copiado
+                  </>
+                ) : (
+                  <>
+                    <Copy aria-hidden="true" className="h-4 w-4" /> Copiar Pix Copia e Cola
+                  </>
+                )}
+              </Button>
 
-            <details className="group text-xs" open={copyFailed}>
-              <summary className="cursor-pointer py-1 font-medium text-studio-muted transition-[color] duration-150 hover:text-studio-primary">
-                Ver código Pix completo
-              </summary>
-              <p className="mt-2 break-all rounded-xl border border-studio-border bg-studio-card p-3 font-mono text-[11px] leading-relaxed text-studio-ink select-all">
-                {pixPayload}
-              </p>
-            </details>
-          </>
-        ) : (
-          <p className="rounded-xl bg-studio-card p-3.5 text-xs leading-relaxed text-studio-muted">
-            Chave Pix ainda não configurada. Envie mensagem no WhatsApp abaixo para combinar o
-            pagamento do sinal.
-          </p>
-        )}
-      </section>
+              <div aria-live="polite" className="sr-only">
+                {copiedType === 'code' && 'Código Pix copiado para a área de transferência.'}
+                {copiedType === 'key' && 'Chave Pix copiada para a área de transferência.'}
+              </div>
 
-      <section className="space-y-3 rounded-2xl border border-studio-border bg-white p-4">
-        <div className="flex items-center gap-2.5">
-          <span
-            aria-hidden="true"
-            className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-studio-rose/25 text-xs font-semibold text-studio-primary tabular-nums"
-          >
-            2
-          </span>
-          <div>
-            <h3 className="text-sm font-semibold text-studio-ink">Envie o comprovante</h3>
-            <p className="text-xs text-studio-muted">
-              Sua vaga é confirmada assim que o comprovante chegar no WhatsApp.
+              {copyFailed && (
+                <p
+                  role="alert"
+                  className="rounded-xl border border-[#F0CCD4] bg-[#FDF0F2] px-3 py-2 text-xs text-[#9A2E44]"
+                >
+                  Não foi possível copiar automaticamente neste navegador. Toque em &ldquo;Ver código
+                  Pix completo&rdquo; abaixo para selecionar e copiar.
+                </p>
+              )}
+
+              <div className="flex items-center justify-between gap-2 rounded-xl border border-studio-border bg-studio-card pl-3.5 pr-1.5 py-1">
+                <div className="min-w-0">
+                  <p className="text-[11px] text-studio-muted">Chave Pix</p>
+                  <p className="truncate text-xs font-semibold text-studio-ink">{normalizedKey}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => handleCopy(normalizedKey, 'key')}
+                  className="inline-flex min-h-11 shrink-0 items-center rounded-lg px-3 text-xs font-semibold text-studio-primary transition-[background-color] duration-150 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-studio-primary/35"
+                >
+                  {copiedType === 'key' ? 'Copiada' : 'Copiar chave'}
+                </button>
+              </div>
+
+              <details className="group text-xs" open={copyFailed}>
+                <summary className="cursor-pointer py-1 font-medium text-studio-muted transition-[color] duration-150 hover:text-studio-primary">
+                  Ver código Pix completo
+                </summary>
+                <p className="mt-2 break-all rounded-xl border border-studio-border bg-studio-card p-3 font-mono text-[11px] leading-relaxed text-studio-ink select-all">
+                  {pixPayload}
+                </p>
+              </details>
+            </>
+          ) : (
+            <p className="rounded-xl bg-studio-card p-3.5 text-xs leading-relaxed text-studio-muted">
+              Chave Pix ainda não configurada. Envie mensagem no WhatsApp abaixo para combinar o
+              pagamento do sinal.
             </p>
-          </div>
-        </div>
+          )}
+        </section>
+      )}
 
-        <a
-          href={whatsappUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#1F7A4C] px-4 py-3 text-sm font-semibold text-white transition-[background-color,transform] duration-150 hover:bg-[#19643E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F7A4C]/40 focus-visible:ring-offset-2 active:scale-[0.985]"
-        >
-          <MessageCircle aria-hidden="true" className="h-4 w-4" />
-          Enviar comprovante no WhatsApp
-        </a>
-      </section>
+      {hasWhatsapp && (
+        <section className="space-y-3 rounded-2xl border border-studio-border bg-white p-4">
+          <div className="flex items-center gap-2.5">
+            {requiresDeposit && (
+              <span
+                aria-hidden="true"
+                className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-studio-rose/25 text-xs font-semibold text-studio-primary tabular-nums"
+              >
+                2
+              </span>
+            )}
+            <div>
+              <h3 className="text-sm font-semibold text-studio-ink">
+                {requiresDeposit ? 'Envie o comprovante' : 'Falar com o studio'}
+              </h3>
+              <p className="text-xs text-studio-muted">
+                {requiresDeposit
+                  ? 'Sua vaga é confirmada assim que o comprovante chegar no WhatsApp.'
+                  : 'Se precisar tirar alguma dúvida, chame no WhatsApp.'}
+              </p>
+            </div>
+          </div>
+
+          <a
+            href={whatsappUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#1F7A4C] px-4 py-3 text-sm font-semibold text-white transition-[background-color,transform] duration-150 hover:bg-[#19643E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F7A4C]/40 focus-visible:ring-offset-2 active:scale-[0.985]"
+          >
+            <MessageCircle aria-hidden="true" className="h-4 w-4" />
+            {requiresDeposit ? 'Enviar comprovante no WhatsApp' : 'Confirmar no WhatsApp'}
+          </a>
+        </section>
+      )}
 
       <Button type="button" variant="outline" fullWidth onClick={onNewBooking}>
         <RotateCcw aria-hidden="true" className="h-4 w-4" /> Fazer outro agendamento

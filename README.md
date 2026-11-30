@@ -58,9 +58,13 @@ npm install
 ```
 
 ### 3. Configurar o banco no Supabase
-1. No SQL Editor do Supabase, execute o arquivo [`supabase/migrations/20261130000000_initial_schema.sql`](supabase/migrations/20261130000000_initial_schema.sql).
-2. *(Opcional)* Execute [`supabase/seed.sql`](supabase/seed.sql) para popular configurações iniciais e serviços de exemplo.
-3. Em **Authentication → Users**, crie o usuário administrador (e-mail e senha) da profissional.
+1. No SQL Editor do Supabase, execute as migrations em ordem (`supabase/migrations/20261130000000_initial_schema.sql` e `supabase/migrations/20261130120000_harden_scheduling_rls.sql`).
+2. Em **Settings → API → Exposed schemas**, adicione `studio_dinha`.
+3. *(Opcional)* Execute [`supabase/seed.sql`](supabase/seed.sql) para popular configurações iniciais e serviços de exemplo.
+4. Em **Authentication → Users**, crie o usuário administrador (e-mail e senha) e autorize o `id` dele na tabela `studio_dinha.admin_users`:
+   ```sql
+   insert into studio_dinha.admin_users (user_id) values ('SEU-USER-UUID');
+   ```
 
 ### 4. Configurar variáveis de ambiente
 ```bash

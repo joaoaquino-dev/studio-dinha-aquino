@@ -1,6 +1,6 @@
 import { Plus, Save, Trash2 } from 'lucide-react';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { formatDateBR, shortTime, toISODate } from '../../lib/format';
+import { formatDateBR, getStudioTodayISO, shortTime } from '../../lib/format';
 import { supabase } from '../../lib/supabase';
 import {
   DAY_LABELS,
@@ -10,6 +10,7 @@ import {
   type StudioSettings,
 } from '../../types/studio';
 import { Button } from '../ui/Button';
+import { InlineConfirm } from '../ui/InlineConfirm';
 
 interface ScheduleTabProps {
   settings: StudioSettings;
@@ -18,8 +19,29 @@ interface ScheduleTabProps {
 
 const DAY_KEYS: DayKey[] = ['1', '2', '3', '4', '5', '6', '0'];
 
-const timeInputClass =
-  'h-11 rounded-xl border border-studio-border bg-studio-card px-2.5 text-xs font-medium text-studio-ink tabular-nums transition-[background-color,border-color] duration-150 focus-visible:border-studio-primary focus-visible:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-studio-primary/20';
+const timeInputClass = 'studio-input !w-auto h-11 px-2.5 text-xs font-medium tabular-nums';
+
+function validateBusinessHours(hours: BusinessHoursMap): string | null {
+  for (const key of DAY_KEYS) {
+    const cfg = hours[key];
+    if (!cfg?.enabled) continue;
+    const dayName = DAY_LABELS[key].full;
+    if (!cfg.start || !cfg.end || cfg.end <= cfg.start) {
+      return `${dayName}: o horário de término deve ser maior que o de início.`;
+    }
+    const hasBreakStart = Boolean(cfg.break_start);
+    const hasBreakEnd = Boolean(cfg.break_end);
+    if (hasBreakStart !== hasBreakEnd) {
+      return `${dayName}: preencha início e fim da pausa (ou deixe ambos vazios).`;
+    }
+    if (cfg.break_start && cfg.break_end) {
+      if (cfg.break_end <= cfg.break_start || cfg.break_start <= cfg.start || cfg.break_end >= cfg.end) {
+        return `${dayName}: a pausa deve estar dentro do expediente (${cfg.start}–${cfg.end}).`;
+      }
+    }
+  }
+  return null;
+}
 
 export function ScheduleTab({ settings, onSettingsUpdated }: ScheduleTabProps) {
   const [hours, setHours] = useState<BusinessHoursMap>(settings.business_hours);
@@ -30,7 +52,7 @@ export function ScheduleTab({ settings, onSettingsUpdated }: ScheduleTabProps) {
   );
 
   const [blocks, setBlocks] = useState<BlockedSlot[]>([]);
-  const [blockDate, setBlockDate] = useState<string>(toISODate(new Date()));
+  const [blockDate, setBlockDate] = useState<string>(() => getStudioTodayISO());
   const [allDay, setAllDay] = useState(true);
   const [startTime, setStartTime] = useState('09:00');
   const [endTime, setEndTime] = useState('12:00');
@@ -40,14 +62,18 @@ export function ScheduleTab({ settings, onSettingsUpdated }: ScheduleTabProps) {
   const [confirmDeleteBlockId, setConfirmDeleteBlockId] = useState<string | null>(null);
 
   const loadBlocks = useCallback(async () => {
-    const today = toISODate(new Date());
-    const { data } = await supabase
+    const today = getStudioTodayISO();
+    const { data, error } = await supabase
       .from('blocked_slots')
       .select('*')
       .gte('block_date', today)
       .order('block_date', { ascending: true })
       .order('start_time', { ascending: true });
-    if (data) setBlocks(data as BlockedSlot[]);
+    if (error) {
+      setBlockError('Não foi possível carregar os bloqueios.');
+    } else if (data) {
+      setBlocks(data as BlockedSlot[]);
+    }
   }, []);
 
   useEffect(() => {
@@ -62,8 +88,14 @@ export function ScheduleTab({ settings, onSettingsUpdated }: ScheduleTabProps) {
   }
 
   async function saveBusinessHours() {
-    setSavingHours(true);
     setHoursMessage(null);
+    const validationError = validateBusinessHours(hours);
+    if (validationError) {
+      setHoursMessage({ type: 'err', text: validationError });
+      return;
+    }
+
+    setSavingHours(true);
     const { data, error } = await supabase
       .from('studio_settings')
       .update({
@@ -113,8 +145,11 @@ export function ScheduleTab({ settings, onSettingsUpdated }: ScheduleTabProps) {
   }
 
   async function handleDeleteBlock(id: string) {
+    setBlockError(null);
     const { error } = await supabase.from('blocked_slots').delete().eq('id', id);
-    if (!error) {
+    if (error) {
+      setBlockError('Não foi possível remover o bloqueio agora.');
+    } else {
       setBlocks((prev) => prev.filter((b) => b.id !== id));
       setConfirmDeleteBlockId(null);
     }
@@ -361,24 +396,11 @@ export function ScheduleTab({ settings, onSettingsUpdated }: ScheduleTabProps) {
                   </div>
 
                   {isConfirming ? (
-                    <div className="flex items-center gap-1.5">
-                      <Button
-                        type="button"
-                        variant="danger"
-                        onClick={() => handleDeleteBlock(block.id)}
-                        className="px-3 text-xs"
-                      >
-                        Remover
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        onClick={() => setConfirmDeleteBlockId(null)}
-                        className="px-2.5 text-xs"
-                      >
-                        Voltar
-                      </Button>
-                    </div>
+                    <InlineConfirm
+                      confirmLabel="Remover"
+                      onConfirm={() => handleDeleteBlock(block.id)}
+                      onCancel={() => setConfirmDeleteBlockId(null)}
+                    />
                   ) : (
                     <button
                       type="button"
