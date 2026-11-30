@@ -33,6 +33,7 @@ const TABS: { key: AdminTab; label: string; icon: typeof CalendarDays }[] = [
 export function AdminPage() {
   const [session, setSession] = useState<Session | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
+  const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
   const [tab, setTab] = useState<AdminTab>('agenda');
   const [settings, setSettings] = useState<StudioSettings | null>(null);
 
@@ -57,15 +58,22 @@ export function AdminPage() {
   }, []);
 
   useEffect(() => {
-    if (!session) return;
-    supabase
-      .from('studio_settings')
-      .select('*')
-      .eq('id', 1)
-      .single()
-      .then(({ data }) => {
-        if (data) setSettings(data as StudioSettings);
-      });
+    if (!session) {
+      setIsAdmin(null);
+      return;
+    }
+    let cancelled = false;
+    Promise.all([
+      supabase.from('admin_users').select('user_id').eq('user_id', session.user.id).maybeSingle(),
+      supabase.from('studio_settings').select('*').eq('id', 1).single(),
+    ]).then(([adminRes, settingsRes]) => {
+      if (cancelled) return;
+      setIsAdmin(Boolean(adminRes.data));
+      if (settingsRes.data) setSettings(settingsRes.data as StudioSettings);
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [session]);
 
   if (!isSupabaseConfigured) {
@@ -90,6 +98,27 @@ export function AdminPage() {
 
   if (!session) {
     return <AdminLogin />;
+  }
+
+  if (isAdmin === false) {
+    return (
+      <main className="mx-auto flex min-h-screen max-w-sm flex-col items-center justify-center px-4 text-center">
+        <StudioLogo size="md" />
+        <p className="mt-3 text-sm font-semibold text-studio-primary">
+          Conta sem permissão administrativa
+        </p>
+        <p className="mt-1 text-xs text-studio-muted">
+          O e-mail <strong>{session.user.email}</strong> não está autorizado no painel do Studio Dinha Aquino.
+        </p>
+        <button
+          type="button"
+          onClick={() => supabase.auth.signOut()}
+          className="mt-4 min-h-11 rounded-xl bg-studio-primary px-4 text-xs font-semibold text-white"
+        >
+          Sair e entrar com outra conta
+        </button>
+      </main>
+    );
   }
 
   return (

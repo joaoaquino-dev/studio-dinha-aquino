@@ -1,9 +1,30 @@
--- Studio Dinha Aquino — Schema inicial, RLS e RPCs públicas seguras
+-- Studio Dinha Aquino — Schema isolado (studio_dinha), RLS com admin_users e RPCs públicas seguras
 
 create extension if not exists pgcrypto;
+create schema if not exists studio_dinha;
+
+grant usage on schema studio_dinha to anon, authenticated, service_role;
+
+-- 0. Administradoras autorizadas do Studio Dinha Aquino (isola acesso mesmo em projetos compartilhados)
+create table if not exists studio_dinha.admin_users (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  created_at timestamptz not null default now()
+);
+
+create or replace function studio_dinha.is_admin()
+returns boolean
+language sql
+stable
+security definer
+set search_path = studio_dinha
+as $$
+  select exists (
+    select 1 from studio_dinha.admin_users where user_id = auth.uid()
+  );
+$$;
 
 -- 1. Configurações globais do studio (registro único id = 1)
-create table if not exists public.studio_settings (
+create table if not exists studio_dinha.studio_settings (
   id smallint primary key default 1 check (id = 1),
   studio_name text not null default 'Studio Dinha Aquino',
   professional_name text not null default 'Dinha Aquino',
@@ -28,7 +49,7 @@ create table if not exists public.studio_settings (
 );
 
 -- 2. Serviços oferecidos (com % de sinal configurável por serviço)
-create table if not exists public.services (
+create table if not exists studio_dinha.services (
   id uuid primary key default gen_random_uuid(),
   name text not null,
   description text not null default '',
@@ -42,10 +63,11 @@ create table if not exists public.services (
   updated_at timestamptz not null default now()
 );
 
-create index if not exists idx_services_active_order on public.services (active, sort_order, name);
+create index if not exists idx_services_active_order
+  on studio_dinha.services (active, sort_order, name);
 
 -- 3. Bloqueios e folgas da agenda
-create table if not exists public.blocked_slots (
+create table if not exists studio_dinha.blocked_slots (
   id uuid primary key default gen_random_uuid(),
   block_date date not null,
   all_day boolean not null default false,
@@ -58,10 +80,11 @@ create table if not exists public.blocked_slots (
   )
 );
 
-create index if not exists idx_blocked_slots_date on public.blocked_slots (block_date);
+create index if not exists idx_blocked_slots_date
+  on studio_dinha.blocked_slots (block_date);
 
 -- 4. Agendamentos
-create table if not exists public.appointments (
+create table if not exists studio_dinha.appointments (
   id uuid primary key default gen_random_uuid(),
   client_name text not null,
   client_whatsapp text not null,
@@ -82,10 +105,11 @@ create table if not exists public.appointments (
   constraint appointments_time_valid check (end_time > start_time)
 );
 
-create index if not exists idx_appointments_date_status on public.appointments (appointment_date, status);
+create index if not exists idx_appointments_date_status
+  on studio_dinha.appointments (appointment_date, status);
 
 -- Trigger de updated_at
-create or replace function public.set_updated_at()
+create or replace function studio_dinha.set_updated_at()
 returns trigger
 language plpgsql
 as $$
@@ -95,73 +119,86 @@ begin
 end;
 $$;
 
-drop trigger if exists trg_studio_settings_updated_at on public.studio_settings;
+drop trigger if exists trg_studio_settings_updated_at on studio_dinha.studio_settings;
 create trigger trg_studio_settings_updated_at
-  before update on public.studio_settings
-  for each row execute function public.set_updated_at();
+  before update on studio_dinha.studio_settings
+  for each row execute function studio_dinha.set_updated_at();
 
-drop trigger if exists trg_services_updated_at on public.services;
+drop trigger if exists trg_services_updated_at on studio_dinha.services;
 create trigger trg_services_updated_at
-  before update on public.services
-  for each row execute function public.set_updated_at();
+  before update on studio_dinha.services
+  for each row execute function studio_dinha.set_updated_at();
 
-drop trigger if exists trg_appointments_updated_at on public.appointments;
+drop trigger if exists trg_appointments_updated_at on studio_dinha.appointments;
 create trigger trg_appointments_updated_at
-  before update on public.appointments
-  for each row execute function public.set_updated_at();
+  before update on studio_dinha.appointments
+  for each row execute function studio_dinha.set_updated_at();
+
+-- Grants no schema isolado
+grant select on studio_dinha.studio_settings to anon;
+grant select on studio_dinha.services to anon;
+grant all on all tables in schema studio_dinha to authenticated, service_role;
 
 -- ============================================================================
 -- Row Level Security (RLS)
 -- ============================================================================
-alter table public.studio_settings enable row level security;
-alter table public.services enable row level security;
-alter table public.blocked_slots enable row level security;
-alter table public.appointments enable row level security;
+alter table studio_dinha.admin_users enable row level security;
+alter table studio_dinha.studio_settings enable row level security;
+alter table studio_dinha.services enable row level security;
+alter table studio_dinha.blocked_slots enable row level security;
+alter table studio_dinha.appointments enable row level security;
 
--- studio_settings: leitura pública (necessária para horários e Pix), escrita só admin
+drop policy if exists "admin_users_self_read" on studio_dinha.admin_users;
+create policy "admin_users_self_read"
+  on studio_dinha.admin_users for select
+  to authenticated
+  using (user_id = auth.uid());
+
+drop policy if exists "studio_settings_public_read" on studio_dinha.studio_settings;
 create policy "studio_settings_public_read"
-  on public.studio_settings for select
+  on studio_dinha.studio_settings for select
   to anon, authenticated
   using (true);
 
+drop policy if exists "studio_settings_admin_write" on studio_dinha.studio_settings;
 create policy "studio_settings_admin_write"
-  on public.studio_settings for all
+  on studio_dinha.studio_settings for all
   to authenticated
-  using (true)
-  with check (true);
+  using (studio_dinha.is_admin())
+  with check (studio_dinha.is_admin());
 
--- services: público vê apenas ativos; admin gerencia todos
+drop policy if exists "services_public_read_active" on studio_dinha.services;
 create policy "services_public_read_active"
-  on public.services for select
+  on studio_dinha.services for select
   to anon
   using (active = true);
 
+drop policy if exists "services_admin_all" on studio_dinha.services;
 create policy "services_admin_all"
-  on public.services for all
+  on studio_dinha.services for all
   to authenticated
-  using (true)
-  with check (true);
+  using (studio_dinha.is_admin())
+  with check (studio_dinha.is_admin());
 
--- blocked_slots: acesso direto apenas para admin (público consulta via RPC)
+drop policy if exists "blocked_slots_admin_all" on studio_dinha.blocked_slots;
 create policy "blocked_slots_admin_all"
-  on public.blocked_slots for all
+  on studio_dinha.blocked_slots for all
   to authenticated
-  using (true)
-  with check (true);
+  using (studio_dinha.is_admin())
+  with check (studio_dinha.is_admin());
 
--- appointments: acesso direto apenas para admin (protege PII dos clientes)
+drop policy if exists "appointments_admin_all" on studio_dinha.appointments;
 create policy "appointments_admin_all"
-  on public.appointments for all
+  on studio_dinha.appointments for all
   to authenticated
-  using (true)
-  with check (true);
+  using (studio_dinha.is_admin())
+  with check (studio_dinha.is_admin());
 
 -- ============================================================================
 -- RPCs públicas (SECURITY DEFINER) — sem expor dados de clientes
 -- ============================================================================
 
--- Retorna apenas intervalos ocupados (agendamentos ativos + bloqueios) de uma data
-create or replace function public.get_busy_intervals(p_date date)
+create or replace function studio_dinha.get_busy_intervals(p_date date)
 returns table (
   start_time time,
   end_time time,
@@ -170,10 +207,10 @@ returns table (
 )
 language sql
 security definer
-set search_path = public
+set search_path = studio_dinha
 as $$
   select a.start_time, a.end_time, false as all_day, 'appointment'::text as source
-  from public.appointments a
+  from studio_dinha.appointments a
   where a.appointment_date = p_date
     and a.status in ('awaiting_deposit', 'confirmed')
   union all
@@ -182,14 +219,13 @@ as $$
     coalesce(b.end_time, time '23:59') as end_time,
     b.all_day,
     'blocked'::text as source
-  from public.blocked_slots b
+  from studio_dinha.blocked_slots b
   where b.block_date = p_date;
 $$;
 
-grant execute on function public.get_busy_intervals(date) to anon, authenticated;
+grant execute on function studio_dinha.get_busy_intervals(date) to anon, authenticated;
 
--- Cria agendamento público recalculando preço, duração e sinal no servidor e travando conflitos
-create or replace function public.create_public_appointment(
+create or replace function studio_dinha.create_public_appointment(
   p_client_name text,
   p_client_whatsapp text,
   p_appointment_date date,
@@ -201,7 +237,7 @@ create or replace function public.create_public_appointment(
 returns jsonb
 language plpgsql
 security definer
-set search_path = public
+set search_path = studio_dinha
 as $$
 declare
   v_clean_name text := btrim(coalesce(p_client_name, ''));
@@ -213,7 +249,7 @@ declare
   v_service_count integer;
   v_end_time time;
   v_has_conflict boolean;
-  v_created public.appointments;
+  v_created studio_dinha.appointments;
 begin
   if not coalesce(p_policy_accepted, false) then
     raise exception 'É obrigatório aceitar a política de sinal e cancelamento.';
@@ -254,7 +290,7 @@ begin
       '[]'::jsonb
     )
   into v_service_count, v_total_duration, v_total_price, v_deposit_cents, v_services_snapshot
-  from public.services s
+  from studio_dinha.services s
   where s.id = any(p_service_ids)
     and s.active = true;
 
@@ -269,14 +305,14 @@ begin
 
   select exists (
     select 1
-    from public.appointments a
+    from studio_dinha.appointments a
     where a.appointment_date = p_appointment_date
       and a.status in ('awaiting_deposit', 'confirmed')
       and a.start_time < v_end_time
       and a.end_time > p_start_time
   ) or exists (
     select 1
-    from public.blocked_slots b
+    from studio_dinha.blocked_slots b
     where b.block_date = p_appointment_date
       and (
         b.all_day = true
@@ -289,7 +325,7 @@ begin
     raise exception 'Este horário acabou de ser ocupado. Por favor, escolha outro horário.';
   end if;
 
-  insert into public.appointments (
+  insert into studio_dinha.appointments (
     client_name,
     client_whatsapp,
     appointment_date,
@@ -336,4 +372,4 @@ begin
 end;
 $$;
 
-grant execute on function public.create_public_appointment(text, text, date, time, uuid[], boolean, text) to anon, authenticated;
+grant execute on function studio_dinha.create_public_appointment(text, text, date, time, uuid[], boolean, text) to anon, authenticated;
