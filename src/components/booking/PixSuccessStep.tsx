@@ -177,12 +177,17 @@ export function PixSuccessStep({ booking, settings, onNewBooking }: PixSuccessSt
                 </p>
               )}
 
-              <div className="flex items-center justify-between gap-2 rounded-xl border border-studio-border bg-studio-card pl-3.5 pr-1.5 py-1">
+              <div className="flex items-center justify-between gap-2 rounded-xl border border-studio-border bg-studio-card pl-3.5 pr-1.5 py-2">
                 <div className="min-w-0">
                   <p className="text-[11px] text-studio-muted">Chave Pix</p>
                   <p className="truncate text-xs font-semibold text-studio-ink">
                     {normalizedKey || settings.pix_key}
                   </p>
+                  {settings.pix_recipient_name && (
+                    <p className="mt-0.5 truncate text-[11px] text-studio-muted">
+                      {settings.pix_recipient_name}
+                    </p>
+                  )}
                 </div>
                 <button
                   type="button"
