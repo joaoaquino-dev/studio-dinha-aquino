@@ -1,5 +1,5 @@
 import { CalendarPlus, Check, Copy, MessageCircle, Navigation, RotateCcw } from 'lucide-react';
-import { useState, type CSSProperties } from 'react';
+import { useState } from 'react';
 import { cleanDigits, formatBRL, formatDateBR, formatWeekdayShort, shortTime } from '../../lib/format';
 import { buildPixPayload, normalizePixKey } from '../../lib/pix';
 import { buildDepositProofMessage, buildWhatsAppUrl } from '../../lib/whatsapp';
@@ -39,16 +39,6 @@ async function copyTextSafe(text: string): Promise<boolean> {
     return false;
   }
 }
-
-const SPARKS = [
-  { dx: '-70px', dy: '-40px', size: 6, color: '#DFB7A7' },
-  { dx: '72px', dy: '-46px', size: 5, color: '#F3DCCF' },
-  { dx: '-52px', dy: '38px', size: 4, color: '#C58E7A' },
-  { dx: '60px', dy: '34px', size: 6, color: '#DFB7A7' },
-  { dx: '0px', dy: '-64px', size: 4, color: '#F3DCCF' },
-  { dx: '-88px', dy: '2px', size: 4, color: '#C58E7A' },
-  { dx: '90px', dy: '-6px', size: 5, color: '#F3DCCF' },
-];
 
 function buildGoogleCalendarUrl(
   booking: PublicBookingResult,
@@ -108,26 +98,9 @@ export function PixSuccessStep({ booking, settings, onNewBooking }: PixSuccessSt
 
   return (
     <div className="space-y-6">
-      <section className="editorial-wine-surface rounded-3xl p-2.5 text-white shadow-[0_20px_44px_rgba(46,13,30,0.22)]">
+      <section className="editorial-wine-surface rounded-[18px] p-2.5 text-white shadow-[0_20px_44px_rgba(46,13,30,0.22)]">
         <div className="rounded-[20px] border border-studio-rose/35 px-5 py-7 text-center">
-          <div className="celebrate flex justify-center">
-            {SPARKS.map((spark, idx) => (
-              <span
-                key={idx}
-                aria-hidden="true"
-                className="celebrate-spark top-1/2 left-1/2"
-                style={
-                  {
-                    '--dx': spark.dx,
-                    '--dy': spark.dy,
-                    width: spark.size,
-                    height: spark.size,
-                    background: spark.color,
-                    animationDelay: `${250 + idx * 40}ms`,
-                  } as CSSProperties
-                }
-              />
-            ))}
+          <div className="flex justify-center">
             <div className="animate-spring-pop">
               <StudioLogo size="md" tone="dark" />
             </div>
@@ -169,7 +142,7 @@ export function PixSuccessStep({ booking, settings, onNewBooking }: PixSuccessSt
       </section>
 
       {requiresDeposit && (
-        <section className="space-y-4 rounded-3xl border border-studio-border/85 bg-white p-5">
+        <section className="space-y-4 rounded-[18px] border border-studio-border/85 bg-white p-5">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-2.5">
               <span
@@ -264,7 +237,7 @@ export function PixSuccessStep({ booking, settings, onNewBooking }: PixSuccessSt
       )}
 
       {hasWhatsapp && (
-        <section className="space-y-3.5 rounded-3xl border border-studio-border/85 bg-white p-5">
+        <section className="space-y-3.5 rounded-[18px] border border-studio-border/85 bg-white p-5">
           <div className="flex items-center gap-2.5">
             {requiresDeposit && (
               <span

@@ -88,7 +88,7 @@ async function findNextFreeSlot(
       intervalMinutes: settings.slot_interval_minutes,
     });
     if (slots.length > 0) {
-      return { label: `${describeSlotDay(dateISO)} às ${slots[0]}` };
+      return { label: `${describeSlotDay(dateISO)}, ${slots[0]}` };
     }
   }
   return null;
@@ -302,7 +302,7 @@ export function BookingPage() {
         <h1 className="mt-5 font-display text-3xl font-semibold text-studio-primary">
           Studio Dinha Aquino
         </h1>
-        <p className="mt-3 rounded-2xl border border-studio-border bg-white p-5 text-xs leading-relaxed text-studio-muted">
+        <p className="mt-3 rounded-[14px] border border-studio-border bg-white p-5 text-xs leading-relaxed text-studio-muted">
           Configure <code className="font-mono text-studio-primary">VITE_SUPABASE_URL</code> e{' '}
           <code className="font-mono text-studio-primary">VITE_SUPABASE_ANON_KEY</code> no arquivo{' '}
           <code className="font-mono text-studio-primary">.env</code> para ativar o agendamento.
@@ -314,6 +314,9 @@ export function BookingPage() {
   const currentStepIndex = STEP_ORDER[step];
   const hasSelection = selectedServices.length > 0;
   const progressScale = step === 'services' ? 0.3333 : step === 'datetime' ? 0.6666 : 1;
+  const serviceCategories = Array.from(
+    new Set(services.map((s) => s.category || 'Procedimentos')),
+  );
   const contactWhatsappUrl =
     settings && cleanDigits(settings.whatsapp_number).length >= 10
       ? buildWhatsAppUrl(
@@ -334,6 +337,7 @@ export function BookingPage() {
           subtitle={settings?.subtitle || 'Beleza & Estética'}
           professionalName={settings?.professional_name || 'Dinha Aquino'}
           address={settings?.address}
+          categories={serviceCategories}
           whatsappUrl={contactWhatsappUrl}
           nextFreeSlot={nextFreeSlot}
           checkingNextSlot={checkingNextSlot}
@@ -416,7 +420,7 @@ export function BookingPage() {
         {loadingInit ? (
           <div className="space-y-4" aria-busy="true" aria-label="Carregando procedimentos">
             <div className="skeleton-shimmer h-7 w-44 rounded-lg" />
-            <div className="overflow-hidden rounded-3xl border border-studio-border/70 bg-white">
+            <div className="overflow-hidden rounded-[18px] border border-studio-border/70 bg-white">
               {Array.from({ length: 4 }).map((_, i) => (
                 <div
                   key={i}
@@ -434,7 +438,7 @@ export function BookingPage() {
         ) : initError || !settings ? (
           <div
             role="alert"
-            className="rounded-3xl border border-studio-border bg-white p-7 text-center"
+            className="rounded-[18px] border border-studio-border bg-white p-7 text-center"
           >
             <p className="font-display text-2xl font-semibold text-studio-primary">
               Agenda temporariamente indisponível
@@ -536,7 +540,7 @@ export function BookingPage() {
       {showBottomBar && (
         <div className="animate-step-enter pointer-events-none fixed inset-x-0 bottom-0 z-20 px-4 pb-[calc(0.85rem+env(safe-area-inset-bottom))]">
           <div
-            className={`pointer-events-auto mx-auto flex max-w-lg items-center gap-3 rounded-2xl border px-4 py-3 transition-[background-color,border-color,box-shadow,transform] duration-200 ${
+            className={`pointer-events-auto mx-auto flex max-w-lg items-center gap-3 rounded-[14px] border px-4 py-3 transition-[background-color,border-color,box-shadow,transform] duration-200 ${
               hasSelection
                 ? 'border-studio-rose/35 bg-[#521D38]/95 text-white backdrop-blur-xl shadow-[0_18px_40px_rgba(46,13,30,0.3)]'
                 : 'border-studio-border/90 bg-studio-card/95 text-studio-ink backdrop-blur-xl shadow-[0_10px_28px_rgba(36,20,29,0.08)]'

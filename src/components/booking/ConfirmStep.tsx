@@ -52,7 +52,7 @@ export function ConfirmStep({
         </p>
       </div>
 
-      <section className="overflow-hidden rounded-3xl border border-studio-border/85 bg-white">
+      <section className="overflow-hidden rounded-[18px] border border-studio-border/85 bg-white">
         <div className="editorial-wine-surface px-5 py-5 text-white">
           <p className="text-[10px] font-semibold tracking-[0.2em] text-studio-rose-soft uppercase">
             Resumo do atendimento
@@ -108,7 +108,7 @@ export function ConfirmStep({
         </div>
       </section>
 
-      <section className="space-y-4 rounded-3xl border border-studio-border/85 bg-white p-5">
+      <section className="space-y-4 rounded-[18px] border border-studio-border/85 bg-white p-5">
         <h3 className="text-[11px] font-semibold tracking-[0.16em] text-studio-mauve-deep uppercase">
           Seus dados
         </h3>
@@ -170,7 +170,7 @@ export function ConfirmStep({
         </div>
       </section>
 
-      <section className="rounded-3xl border border-studio-border/85 bg-studio-card p-5">
+      <section className="rounded-[18px] border border-studio-border/85 bg-studio-card p-5">
         <div className="border-l-2 border-studio-rose pl-3.5">
           <p className="text-xs font-semibold text-studio-primary">
             Política de sinal e cancelamento

@@ -1,4 +1,4 @@
-import { Clock3, MapPin, MessageCircle, Navigation } from 'lucide-react';
+import { MessageCircle, Navigation } from 'lucide-react';
 import { useMemo } from 'react';
 import { DAY_LABELS, type BusinessHoursMap, type DayKey } from '../../types/studio';
 
@@ -50,77 +50,66 @@ export function StudioInfoSection({
     : '';
 
   return (
-    <section aria-labelledby="studio-info-heading" className="mt-14 space-y-4">
-      <div className="px-1">
-        <p className="text-[10px] font-semibold tracking-[0.24em] text-studio-mauve-deep uppercase">
-          Visite o studio
-        </p>
-        <h2
-          id="studio-info-heading"
-          className="mt-1 font-display text-[28px] font-medium leading-tight text-studio-primary"
-        >
-          Um espaço pensado <span className="italic">para você</span>
-        </h2>
-      </div>
+    <section aria-labelledby="studio-info-heading" className="mt-16">
+      <h2
+        id="studio-info-heading"
+        className="font-display text-[34px] font-medium leading-[1.02] text-studio-primary"
+      >
+        Onde <span className="italic">&amp;</span> quando
+      </h2>
 
-      <div className="overflow-hidden rounded-3xl border border-studio-border/85 bg-white shadow-[0_10px_30px_rgba(36,20,29,0.05)]">
-        <div className="flex items-start gap-3.5 p-5">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-studio-card text-studio-primary">
-            <Clock3 aria-hidden="true" className="h-[18px] w-[18px]" />
-          </span>
-          <div className="min-w-0 flex-1">
-            <p className="text-sm font-semibold text-studio-ink">Horário de atendimento</p>
-            <dl className="mt-2 space-y-1 text-xs tabular-nums">
-              {hourGroups.map((g) => (
-                <div key={g.days} className="flex justify-between gap-3">
-                  <dt className="text-studio-muted">{g.days}</dt>
-                  <dd className={g.closed ? 'text-studio-muted/70' : 'font-medium text-studio-ink'}>
-                    {g.label}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          </div>
+      <div className="mt-5 grid grid-cols-1 gap-x-8 border-t border-studio-primary/15 sm:grid-cols-2">
+        <div className="border-b border-studio-primary/10 py-4">
+          <p className="text-[11px] font-semibold tracking-[0.2em] text-studio-mauve-deep uppercase">
+            Horários
+          </p>
+          <dl className="mt-2.5 space-y-1.5 text-[13px] tabular-nums">
+            {hourGroups.map((g) => (
+              <div key={g.days} className="flex justify-between gap-3">
+                <dt className="text-studio-muted">{g.days}</dt>
+                <dd className={g.closed ? 'text-studio-muted/70 italic' : 'font-medium text-studio-ink'}>
+                  {g.label}
+                </dd>
+              </div>
+            ))}
+          </dl>
         </div>
 
         {address && (
-          <div className="flex items-start gap-3.5 border-t border-studio-border/60 p-5">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-studio-card text-studio-primary">
-              <MapPin aria-hidden="true" className="h-[18px] w-[18px]" />
-            </span>
-            <div className="min-w-0 flex-1">
-              <p className="text-sm font-semibold text-studio-ink">Endereço</p>
-              <p className="mt-0.5 text-xs text-studio-muted">{address}</p>
-              <a
-                href={mapsUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-2 inline-flex min-h-9 items-center gap-1.5 text-xs font-semibold text-studio-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-studio-primary/35"
-              >
-                <Navigation aria-hidden="true" className="h-3.5 w-3.5" /> Ver no mapa
-              </a>
-            </div>
+          <div className="border-b border-studio-primary/10 py-4">
+            <p className="text-[11px] font-semibold tracking-[0.2em] text-studio-mauve-deep uppercase">
+              Endereço
+            </p>
+            <p className="mt-2.5 text-[13px] text-studio-ink">{address}</p>
+            <a
+              href={mapsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-1.5 inline-flex min-h-9 items-center gap-1.5 text-xs font-semibold text-studio-primary underline decoration-studio-rose underline-offset-4 hover:decoration-studio-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-studio-primary/35"
+            >
+              <Navigation aria-hidden="true" className="h-3.5 w-3.5" /> Abrir no mapa
+            </a>
           </div>
         )}
-
-        <div className="border-t border-studio-border/60 bg-studio-card/70 px-5 py-4 text-[11px] leading-relaxed text-studio-muted">
-          Reagendamentos e cancelamentos com pelo menos{' '}
-          <strong className="font-semibold text-studio-ink">{cancellationHours}h</strong> de
-          antecedência, direto pelo WhatsApp.
-        </div>
       </div>
 
-      {whatsappUrl && (
-        <a
-          href={whatsappUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl border border-[#1F7A4C]/25 bg-[#EEF6F1] px-4 text-sm font-semibold text-[#1F6A43] transition-[background-color,transform] duration-150 hover:bg-[#E2F0E7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F7A4C]/40 active:scale-[0.985]"
-        >
-          <MessageCircle aria-hidden="true" className="h-4 w-4" />
-          Tirar dúvidas no WhatsApp
-        </a>
-      )}
+      <p className="mt-4 text-xs leading-relaxed text-studio-muted">
+        Precisa remarcar? Avise com {cancellationHours}h de antecedência pelo WhatsApp.
+        {whatsappUrl && (
+          <>
+            {' '}
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 font-semibold text-studio-primary underline decoration-studio-rose underline-offset-4 hover:decoration-studio-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-studio-primary/35"
+            >
+              <MessageCircle aria-hidden="true" className="h-3.5 w-3.5" />
+              Chamar no WhatsApp
+            </a>
+          </>
+        )}
+      </p>
     </section>
   );
 }
