@@ -20,7 +20,7 @@ describe('formatDuration', () => {
 
 describe('formatBRL', () => {
   it('formata centavos em reais', () => {
-    const brl = (cents: number) => formatBRL(cents).replace(/[  ]/g, ' ');
+    const brl = (cents: number) => formatBRL(cents).replace(/[\u00a0\u202f]/g, ' ');
     expect(brl(4550)).toBe('R$ 45,50');
     expect(brl(125050)).toBe('R$ 1.250,50');
   });

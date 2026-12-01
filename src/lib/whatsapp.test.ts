@@ -7,7 +7,7 @@ const services: ServiceSnapshot[] = [
   { id: 's2', name: 'Henna', duration_minutes: 30, price_cents: 4000, deposit_percent: 50, deposit_cents: 2000 },
 ];
 
-const normalize = (s: string) => s.replace(/[  ]/g, ' ');
+const normalize = (s: string) => s.replace(/[\u00a0\u202f]/g, ' ');
 
 describe('buildDepositProofMessage', () => {
   it('inclui cliente, data, horário, serviços e valores', () => {
