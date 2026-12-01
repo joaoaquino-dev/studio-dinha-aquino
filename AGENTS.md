@@ -3,7 +3,8 @@ Agendamento online mobile-first + painel admin, com sinal por procedimento, Pix 
 
 ## Stack e comandos
 - React 19 + TypeScript + Vite 6 + Tailwind 4; Supabase (schema `studio_dinha`, Auth, RLS); deploy na Vercel (https://studio-dinha-aquino.vercel.app).
-- `npm run dev` · `npm test` (Vitest) · `npm run lint` · `npm run build`
+- `npm run dev` · `npm run typecheck` · `npm test` (Vitest) · `npm run lint` · `npm run build` · `npm run check` (lint + testes + build, igual ao CI)
+- CI no GitHub Actions (`.github/workflows/ci.yml`) roda em todo PR e na `main`; Vercel publica a `main` em produção e cria prévia por PR.
 
 ## Regras
 - Disponibilidade e reservas passam pelas RPCs `get_busy_intervals` e `create_public_appointment` (validação, lock e preços no banco). Não mover essa lógica para o frontend.
