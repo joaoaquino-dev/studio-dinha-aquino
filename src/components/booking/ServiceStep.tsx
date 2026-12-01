@@ -3,6 +3,14 @@ import { formatBRL, formatDuration } from '../../lib/format';
 import { calculateServiceDeposit } from '../../lib/scheduling';
 import type { Service } from '../../types/studio';
 
+function categoryAnchor(category: string): string {
+  return `cat-${category
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')}`;
+}
+
 interface ServiceStepProps {
   services: Service[];
   selectedIds: string[];
@@ -32,21 +40,62 @@ export function ServiceStep({ services, selectedIds, onToggle }: ServiceStepProp
     );
   }
 
+  function scrollToCategory(category: string) {
+    const target = document.getElementById(categoryAnchor(category));
+    if (!target) return;
+    const top = target.getBoundingClientRect().top + window.scrollY - 76;
+    window.scrollTo({ top, behavior: 'smooth' });
+  }
+
   return (
     <div className="space-y-9">
       <div>
-        <h2 className="font-display text-[32px] font-medium leading-[1.04] text-studio-primary">
+        <p className="text-[10px] font-semibold tracking-[0.24em] text-studio-mauve-deep uppercase">
+          Carta de procedimentos
+        </p>
+        <h2 className="mt-1 font-display text-[32px] font-medium leading-[1.04] text-studio-primary">
           Escolha seus <span className="italic">procedimentos</span>
         </h2>
         <p className="mt-1.5 text-xs text-studio-muted">
-          Você pode combinar mais de um cuidado no mesmo atendimento.
+          Toque em <span className="font-semibold text-studio-primary">+</span> para adicionar. Dá
+          para combinar mais de um cuidado no mesmo atendimento.
         </p>
+
+        {categories.length > 1 && (
+          <nav
+            aria-label="Categorias"
+            className="no-scrollbar -mx-5 mt-4 flex gap-2 overflow-x-auto px-5 pb-1"
+          >
+            {categories.map((category) => {
+              const count = grouped[category].filter((s) => selectedIds.includes(s.id)).length;
+              return (
+                <button
+                  key={category}
+                  type="button"
+                  onClick={() => scrollToCategory(category)}
+                  className={`inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full border px-4 text-xs font-semibold transition-[background-color,border-color,color] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-studio-primary/35 ${
+                    count > 0
+                      ? 'border-studio-primary bg-studio-primary text-white'
+                      : 'border-studio-border bg-white text-studio-ink hover:border-studio-rose'
+                  }`}
+                >
+                  {category}
+                  {count > 0 && (
+                    <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-white/20 px-1 text-[10px] tabular-nums">
+                      {count}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </nav>
+        )}
       </div>
 
       {categories.map((category) => {
         const items = grouped[category];
         return (
-          <section key={category} className="space-y-3">
+          <section key={category} id={categoryAnchor(category)} className="space-y-3">
             <div className="flex items-baseline gap-3 px-1">
               <h3 className="font-display text-2xl font-semibold leading-none text-studio-primary">
                 {category}
@@ -57,7 +106,7 @@ export function ServiceStep({ services, selectedIds, onToggle }: ServiceStepProp
               </span>
             </div>
 
-            <div className="overflow-hidden rounded-3xl border border-studio-border/85 bg-white divide-y divide-studio-border/65">
+            <div className="overflow-hidden rounded-3xl border border-studio-border/85 bg-white divide-y divide-studio-border/65 shadow-[0_10px_30px_rgba(36,20,29,0.05)]">
               {items.map((service, index) => {
                 const isSelected = selectedIds.includes(service.id);
                 const depositCents = calculateServiceDeposit(

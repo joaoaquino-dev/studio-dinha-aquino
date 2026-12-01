@@ -4,19 +4,24 @@ import { Link } from 'react-router-dom';
 import { ConfirmStep } from '../components/booking/ConfirmStep';
 import { DateTimeStep } from '../components/booking/DateTimeStep';
 import { PixSuccessStep } from '../components/booking/PixSuccessStep';
+import { HeroSection, type NextFreeSlot } from '../components/booking/HeroSection';
 import { ServiceStep } from '../components/booking/ServiceStep';
+import { StudioInfoSection } from '../components/booking/StudioInfoSection';
 import { Button } from '../components/ui/Button';
 import { StudioLogo } from '../components/ui/StudioLogo';
 import {
   addDays,
   cleanDigits,
   formatBRL,
+  formatDateBR,
   formatDuration,
+  formatWeekdayShort,
   getDayKey,
   getStudioTodayISO,
 } from '../lib/format';
 import { calculateServicesSummary, generateAvailableSlots } from '../lib/scheduling';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
+import { buildWhatsAppUrl } from '../lib/whatsapp';
 import type {
   BusyInterval,
   PublicBookingResult,
@@ -50,6 +55,45 @@ function findFirstEnabledDate(settings: StudioSettings): string {
   return today;
 }
 
+function describeSlotDay(dateISO: string): string {
+  const today = getStudioTodayISO();
+  if (dateISO === today) return 'hoje';
+  if (dateISO === addDays(today, 1)) return 'amanhã';
+  return `${formatWeekdayShort(dateISO).toLowerCase()}, ${formatDateBR(dateISO).slice(0, 5)}`;
+}
+
+/** Procura o primeiro horário livre nos próximos dias para o procedimento mais curto. */
+async function findNextFreeSlot(
+  settings: StudioSettings,
+  services: Service[],
+): Promise<NextFreeSlot | null> {
+  if (services.length === 0) return null;
+  const minDuration = Math.min(...services.map((s) => s.duration_minutes));
+  const today = getStudioTodayISO();
+  let checkedDays = 0;
+
+  for (let i = 0; i < 14 && checkedDays < 5; i++) {
+    const dateISO = addDays(today, i);
+    if (!settings.business_hours[getDayKey(dateISO)]?.enabled) continue;
+    checkedDays++;
+
+    const { data, error } = await supabase.rpc('get_busy_intervals', { p_date: dateISO });
+    if (error) return null;
+
+    const slots = generateAvailableSlots({
+      dateISO,
+      durationMinutes: minDuration,
+      businessHours: settings.business_hours,
+      busyIntervals: Array.isArray(data) ? (data as BusyInterval[]) : [],
+      intervalMinutes: settings.slot_interval_minutes,
+    });
+    if (slots.length > 0) {
+      return { label: `${describeSlotDay(dateISO)} às ${slots[0]}` };
+    }
+  }
+  return null;
+}
+
 export function BookingPage() {
   const [settings, setSettings] = useState<StudioSettings | null>(null);
   const [services, setServices] = useState<Service[]>([]);
@@ -73,6 +117,8 @@ export function BookingPage() {
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [bookingResult, setBookingResult] = useState<PublicBookingResult | null>(null);
+  const [nextFreeSlot, setNextFreeSlot] = useState<NextFreeSlot | null>(null);
+  const [checkingNextSlot, setCheckingNextSlot] = useState(false);
 
   const loadInitial = useCallback(async () => {
     if (!isSupabaseConfigured) {
@@ -108,6 +154,25 @@ export function BookingPage() {
   useEffect(() => {
     loadInitial();
   }, [loadInitial]);
+
+  useEffect(() => {
+    if (!settings || services.length === 0) return;
+    let cancelled = false;
+    setCheckingNextSlot(true);
+    findNextFreeSlot(settings, services)
+      .then((slot) => {
+        if (!cancelled) setNextFreeSlot(slot);
+      })
+      .catch(() => {
+        if (!cancelled) setNextFreeSlot(null);
+      })
+      .finally(() => {
+        if (!cancelled) setCheckingNextSlot(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [settings, services]);
 
   const loadBusySlots = useCallback(async (dateISO: string) => {
     if (!isSupabaseConfigured || !dateISO) return;
@@ -159,6 +224,13 @@ export function BookingPage() {
       intervalMinutes: settings.slot_interval_minutes,
     });
   }, [settings, selectedDate, summary.totalDurationMinutes, busyIntervals]);
+
+  function scrollToServices() {
+    const target = document.getElementById('servicos');
+    if (!target) return;
+    const top = target.getBoundingClientRect().top + window.scrollY - 64;
+    window.scrollTo({ top, behavior: 'smooth' });
+  }
 
   function toggleService(id: string) {
     setSelectedServiceIds((prev) =>
@@ -242,51 +314,33 @@ export function BookingPage() {
   const currentStepIndex = STEP_ORDER[step];
   const hasSelection = selectedServices.length > 0;
   const progressScale = step === 'services' ? 0.3333 : step === 'datetime' ? 0.6666 : 1;
+  const contactWhatsappUrl =
+    settings && cleanDigits(settings.whatsapp_number).length >= 10
+      ? buildWhatsAppUrl(
+          settings.whatsapp_number,
+          `Olá! Vim pelo site do *${settings.studio_name}* e gostaria de tirar uma dúvida sobre os procedimentos.`,
+        )
+      : undefined;
+  const showBottomBar =
+    step !== 'success' && !loadingInit && Boolean(settings) && (step !== 'services' || hasSelection);
   const stepAnimClass =
     direction === 'forward' ? 'animate-step-forward' : 'animate-step-backward';
 
   return (
     <div className="min-h-screen bg-studio-bg pb-36">
-      <header className="bg-studio-bg">
-        {step === 'services' ? (
-          <div className="mx-auto max-w-lg px-5 pt-9 pb-7">
-            <div className="animate-hero-1 flex items-center justify-between gap-4">
-              <p className="text-[10px] font-semibold tracking-[0.24em] text-studio-mauve-deep uppercase">
-                Ateliê de Beleza · Reserva Online
-              </p>
-              <StudioLogo size="sm" tone="light" />
-            </div>
-
-            <div className="animate-hero-2 mt-5">
-              <h1
-                translate="no"
-                className="font-display text-[42px] font-medium leading-[0.94] tracking-tight text-studio-primary sm:text-[50px]"
-              >
-                {settings?.studio_name || 'Studio Dinha Aquino'}
-              </h1>
-              <p className="mt-2 font-display text-xl italic text-studio-mauve-deep">
-                {settings?.subtitle || 'Beleza & Estética'}
-              </p>
-            </div>
-
-            <div
-              aria-hidden="true"
-              className="animate-hairline mt-5 h-px w-full bg-gradient-to-r from-studio-rose/70 via-studio-border to-transparent"
-            />
-
-            <p className="animate-hero-3 mt-3.5 text-xs text-studio-muted">
-              <span>Com {settings?.professional_name || 'Dinha Aquino'}</span>
-              {settings?.address && (
-                <>
-                  <span aria-hidden="true" className="mx-2 text-studio-rose">
-                    ·
-                  </span>
-                  <span>{settings.address}</span>
-                </>
-              )}
-            </p>
-          </div>
-        ) : (
+      {step === 'services' ? (
+        <HeroSection
+          studioName={settings?.studio_name || 'Studio Dinha Aquino'}
+          subtitle={settings?.subtitle || 'Beleza & Estética'}
+          professionalName={settings?.professional_name || 'Dinha Aquino'}
+          address={settings?.address}
+          whatsappUrl={contactWhatsappUrl}
+          nextFreeSlot={nextFreeSlot}
+          checkingNextSlot={checkingNextSlot}
+          onStart={scrollToServices}
+        />
+      ) : (
+        <header className="bg-studio-bg">
           <div className="mx-auto flex max-w-lg items-center gap-3 px-5 py-4">
             <StudioLogo size="sm" tone="light" />
             <div className="min-w-0 flex-1">
@@ -302,10 +356,10 @@ export function BookingPage() {
               </p>
             </div>
           </div>
-        )}
-      </header>
+        </header>
+      )}
 
-      {step !== 'success' && (
+      {step !== 'success' && step !== 'services' && (
         <div className="sticky top-0 z-10 border-y border-studio-border/80 bg-studio-bg/90 backdrop-blur-xl">
           <nav
             aria-label="Etapas do agendamento"
@@ -358,7 +412,7 @@ export function BookingPage() {
         </div>
       )}
 
-      <main className="mx-auto max-w-lg px-5 pt-7">
+      <main id="servicos" className="mx-auto max-w-lg scroll-mt-16 px-5 pt-7">
         {loadingInit ? (
           <div className="space-y-4" aria-busy="true" aria-label="Carregando procedimentos">
             <div className="skeleton-shimmer h-7 w-44 rounded-lg" />
@@ -395,11 +449,19 @@ export function BookingPage() {
         ) : (
           <div key={step} className={stepAnimClass}>
             {step === 'services' && (
-              <ServiceStep
-                services={services}
-                selectedIds={selectedServiceIds}
-                onToggle={toggleService}
-              />
+              <>
+                <ServiceStep
+                  services={services}
+                  selectedIds={selectedServiceIds}
+                  onToggle={toggleService}
+                />
+                <StudioInfoSection
+                  address={settings.address}
+                  businessHours={settings.business_hours}
+                  whatsappUrl={contactWhatsappUrl}
+                  cancellationHours={settings.cancellation_hours}
+                />
+              </>
             )}
 
             {step === 'datetime' && (
@@ -471,8 +533,8 @@ export function BookingPage() {
         </footer>
       </main>
 
-      {step !== 'success' && !loadingInit && settings && (
-        <div className="pointer-events-none fixed inset-x-0 bottom-0 z-20 px-4 pb-[calc(0.85rem+env(safe-area-inset-bottom))]">
+      {showBottomBar && (
+        <div className="animate-step-enter pointer-events-none fixed inset-x-0 bottom-0 z-20 px-4 pb-[calc(0.85rem+env(safe-area-inset-bottom))]">
           <div
             className={`pointer-events-auto mx-auto flex max-w-lg items-center gap-3 rounded-2xl border px-4 py-3 transition-[background-color,border-color,box-shadow,transform] duration-200 ${
               hasSelection

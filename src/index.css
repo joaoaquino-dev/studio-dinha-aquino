@@ -219,6 +219,155 @@
   animation: value-bump 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+
+/* ---------- Hero / landing ---------- */
+.hero-surface {
+  background-color: #3B1227;
+  background-image:
+    radial-gradient(120% 70% at 50% -10%, rgba(223, 183, 167, 0.28) 0%, rgba(223, 183, 167, 0) 60%),
+    radial-gradient(80% 60% at 100% 100%, rgba(150, 85, 103, 0.45) 0%, rgba(150, 85, 103, 0) 70%),
+    linear-gradient(180deg, #521D38 0%, #3B1227 100%);
+}
+
+.hero-orb {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(48px);
+  pointer-events: none;
+  opacity: 0.55;
+}
+.hero-orb-a {
+  width: 220px;
+  height: 220px;
+  top: -60px;
+  right: -70px;
+  background: #C58E7A;
+  animation: orb-float 9s ease-in-out infinite alternate;
+}
+.hero-orb-b {
+  width: 180px;
+  height: 180px;
+  bottom: 40px;
+  left: -80px;
+  background: #965567;
+  animation: orb-float 11s ease-in-out infinite alternate-reverse;
+}
+
+@keyframes orb-float {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(-18px, 22px, 0) scale(1.12);
+  }
+}
+
+.logo-halo {
+  position: absolute;
+  inset: -14px;
+  border-radius: 9999px;
+  background: conic-gradient(from 0deg, rgba(223, 183, 167, 0), rgba(223, 183, 167, 0.55), rgba(223, 183, 167, 0));
+  animation: halo-spin 7s linear infinite;
+  mask: radial-gradient(circle, transparent 60%, #000 61%);
+  -webkit-mask: radial-gradient(circle, transparent 60%, #000 61%);
+}
+
+@keyframes halo-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.live-dot {
+  position: relative;
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: #4ADE80;
+}
+.live-dot::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 9999px;
+  background: rgba(74, 222, 128, 0.45);
+  animation: live-ping 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+@keyframes live-ping {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1.8);
+    opacity: 0;
+  }
+}
+
+.cta-shine {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, #F3DCCF 0%, #DFB7A7 45%, #C58E7A 100%);
+}
+.cta-shine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.55) 50%, transparent 70%);
+  transform: translateX(-120%);
+  animation: cta-sweep 3.6s ease-in-out 1.2s infinite;
+}
+
+@keyframes cta-sweep {
+  0%,
+  60% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(120%);
+  }
+}
+
+/* Celebração na tela de sucesso */
+.celebrate {
+  position: relative;
+}
+.celebrate-spark {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: #DFB7A7;
+  opacity: 0;
+  animation: spark-fly 1100ms cubic-bezier(0.22, 1, 0.36, 1) 250ms both;
+}
+
+@keyframes spark-fly {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) scale(0.3);
+  }
+}
+
+@keyframes section-highlight {
+  0% {
+    box-shadow: 0 0 0 0 rgba(197, 142, 122, 0.55);
+  }
+  100% {
+    box-shadow: 0 0 0 14px rgba(197, 142, 122, 0);
+  }
+}
+
+.animate-section-highlight {
+  animation: section-highlight 900ms ease-out both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .skeleton-shimmer,
   .animate-step-enter,
@@ -229,7 +378,13 @@
   .animate-hero-3,
   .animate-hairline,
   .animate-spring-pop,
-  .animate-value-bump {
+  .animate-value-bump,
+  .hero-orb,
+  .logo-halo,
+  .live-dot::after,
+  .cta-shine::after,
+  .celebrate-spark,
+  .animate-section-highlight {
     animation: none;
   }
 }
