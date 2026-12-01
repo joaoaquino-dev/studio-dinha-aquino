@@ -1,5 +1,10 @@
 # 🔄 Handoff entre IAs (Claude ⇄ Gemini/Antigravity ⇄ Codex)
-Entradas mais recentes no topo. Formato: `### AAAA-MM-DD HH:MM — [IA]` → Feito / Arquivos / Próximo passo
+Entradas mais recentes no topo. Formato: `### 2026-12-01 17:20 — Claude
+- **Feito:** Testes novos para `format`, `scheduling` e `whatsapp` (bordas de horário, antecedência de 15 min, fuso de Brasília, passo mínimo, sinal arredondado, mensagens de WhatsApp). Nenhum código de produção alterado. Branch `test/lib-coverage`.
+- **Arquivos:** `src/lib/format.test.ts`, `src/lib/scheduling.test.ts`, `src/lib/whatsapp.test.ts`, `HANDOFF.md`
+- **Próximo passo:** conferir o CI do PR e fazer o merge.
+
+### AAAA-MM-DD HH:MM — [IA]` → Feito / Arquivos / Próximo passo
 
 ### 2026-12-01 15:30 — Claude
 - **Feito:** CLAUDE.md e GEMINI.md passam a ler só as 3 primeiras entradas do HANDOFF.md (economia de tokens). Nenhum código alterado.
