@@ -90,7 +90,7 @@ export function DateTimeStep({
         </h2>
 
         {selectedServicesLabel && (
-          <div className="mt-2.5 flex items-center justify-between gap-3 rounded-2xl border border-studio-border/80 bg-white px-4 py-2.5 text-xs">
+          <div className="mt-2.5 flex items-center justify-between gap-3 rounded-[14px] border border-studio-border/80 bg-white px-4 py-2.5 text-xs">
             <p className="min-w-0 truncate text-studio-muted">
               <span className="font-medium text-studio-ink">{selectedServicesLabel}</span>
               {totalDurationMinutes ? (
@@ -142,7 +142,7 @@ export function DateTimeStep({
                 disabled={!enabled}
                 aria-pressed={isSelected}
                 onClick={() => onSelectDate(iso)}
-                className={`flex min-h-[82px] min-w-[64px] shrink-0 flex-col items-center justify-center rounded-2xl border px-2 py-2 transition-[background-color,border-color,color,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-studio-primary/35 active:scale-[0.96] ${
+                className={`flex min-h-[82px] min-w-[64px] shrink-0 flex-col items-center justify-center rounded-[14px] border px-2 py-2 transition-[background-color,border-color,color,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-studio-primary/35 active:scale-[0.96] ${
                   isSelected
                     ? 'editorial-wine-surface border-studio-rose/50 text-white shadow-[0_8px_20px_rgba(46,13,30,0.2)]'
                     : enabled
@@ -181,7 +181,7 @@ export function DateTimeStep({
         <button
           type="button"
           onClick={() => onSelectTime(nextAvailableSlot)}
-          className="flex min-h-12 w-full items-center justify-between gap-3 rounded-2xl border border-studio-rose/50 bg-studio-card px-4 py-3 text-left transition-[background-color,border-color,transform] duration-150 hover:border-studio-primary hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-studio-primary/35 active:scale-[0.99]"
+          className="flex min-h-12 w-full items-center justify-between gap-3 rounded-[14px] border border-studio-rose/50 bg-studio-card px-4 py-3 text-left transition-[background-color,border-color,transform] duration-150 hover:border-studio-primary hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-studio-primary/35 active:scale-[0.99]"
         >
           <div className="min-w-0">
             <p className="text-[10px] font-semibold tracking-[0.16em] text-studio-mauve-deep uppercase">
@@ -220,7 +220,7 @@ export function DateTimeStep({
         ) : slotsError ? (
           <div
             role="alert"
-            className="rounded-3xl border border-studio-border bg-white p-7 text-center"
+            className="rounded-[18px] border border-studio-border bg-white p-7 text-center"
           >
             <p className="text-sm font-semibold text-studio-ink">
               Não foi possível carregar os horários deste dia
@@ -232,7 +232,7 @@ export function DateTimeStep({
             )}
           </div>
         ) : availableSlots.length === 0 ? (
-          <div className="rounded-3xl border border-studio-border bg-white p-8 text-center">
+          <div className="rounded-[18px] border border-studio-border bg-white p-8 text-center">
             <p className="font-display text-2xl font-semibold text-studio-primary">
               Agenda completa nesta data
             </p>

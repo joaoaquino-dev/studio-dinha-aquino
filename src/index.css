@@ -219,7 +219,23 @@
   animation: value-bump 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+
+/* Faixa de categorias em movimento */
+@keyframes ticker {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.ticker-track {
+  animation: ticker 38s linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .ticker-track,
   .skeleton-shimmer,
   .animate-step-enter,
   .animate-step-forward,

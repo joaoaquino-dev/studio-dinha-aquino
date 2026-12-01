@@ -1,4 +1,4 @@
-import { Check, Copy, MessageCircle, RotateCcw } from 'lucide-react';
+import { CalendarPlus, Check, Copy, MessageCircle, Navigation, RotateCcw } from 'lucide-react';
 import { useState } from 'react';
 import { cleanDigits, formatBRL, formatDateBR, formatWeekdayShort, shortTime } from '../../lib/format';
 import { buildPixPayload, normalizePixKey } from '../../lib/pix';
@@ -38,6 +38,24 @@ async function copyTextSafe(text: string): Promise<boolean> {
   } catch {
     return false;
   }
+}
+
+function buildGoogleCalendarUrl(
+  booking: PublicBookingResult,
+  settings: StudioSettings,
+): string {
+  const day = booking.appointment_date.replace(/-/g, '');
+  const start = shortTime(booking.start_time).replace(':', '');
+  const end = shortTime(booking.end_time).replace(':', '');
+  const params = new URLSearchParams({
+    action: 'TEMPLATE',
+    text: `${settings.studio_name} · ${booking.services_snapshot.map((s) => s.name).join(', ')}`,
+    dates: `${day}T${start}00/${day}T${end}00`,
+    ctz: 'America/Sao_Paulo',
+    details: `Atendimento com ${settings.professional_name}.`,
+  });
+  if (settings.address) params.set('location', settings.address);
+  return `https://calendar.google.com/calendar/render?${params.toString()}`;
 }
 
 export function PixSuccessStep({ booking, settings, onNewBooking }: PixSuccessStepProps) {
@@ -80,10 +98,12 @@ export function PixSuccessStep({ booking, settings, onNewBooking }: PixSuccessSt
 
   return (
     <div className="space-y-6">
-      <section className="editorial-wine-surface rounded-3xl p-2.5 text-white shadow-[0_20px_44px_rgba(46,13,30,0.22)]">
+      <section className="editorial-wine-surface rounded-[18px] p-2.5 text-white shadow-[0_20px_44px_rgba(46,13,30,0.22)]">
         <div className="rounded-[20px] border border-studio-rose/35 px-5 py-7 text-center">
           <div className="flex justify-center">
-            <StudioLogo size="sm" tone="dark" />
+            <div className="animate-spring-pop">
+              <StudioLogo size="md" tone="dark" />
+            </div>
           </div>
           <p className="mt-3.5 text-[10px] font-semibold tracking-[0.24em] text-studio-rose-soft uppercase">
             {requiresDeposit ? 'Pré-reserva registrada' : 'Agendamento confirmado'}
@@ -122,7 +142,7 @@ export function PixSuccessStep({ booking, settings, onNewBooking }: PixSuccessSt
       </section>
 
       {requiresDeposit && (
-        <section className="space-y-4 rounded-3xl border border-studio-border/85 bg-white p-5">
+        <section className="space-y-4 rounded-[18px] border border-studio-border/85 bg-white p-5">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-2.5">
               <span
@@ -217,7 +237,7 @@ export function PixSuccessStep({ booking, settings, onNewBooking }: PixSuccessSt
       )}
 
       {hasWhatsapp && (
-        <section className="space-y-3.5 rounded-3xl border border-studio-border/85 bg-white p-5">
+        <section className="space-y-3.5 rounded-[18px] border border-studio-border/85 bg-white p-5">
           <div className="flex items-center gap-2.5">
             {requiresDeposit && (
               <span
@@ -251,7 +271,30 @@ export function PixSuccessStep({ booking, settings, onNewBooking }: PixSuccessSt
         </section>
       )}
 
-      <Button type="button" variant="outline" fullWidth onClick={onNewBooking}>
+      <div className={`grid gap-2.5 ${settings.address ? 'grid-cols-2' : 'grid-cols-1'}`}>
+        <a
+          href={buildGoogleCalendarUrl(booking, settings)}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-studio-border bg-white px-3 text-xs font-semibold text-studio-ink transition-[background-color,border-color] duration-150 hover:border-studio-rose/60 hover:bg-studio-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-studio-primary/35"
+        >
+          <CalendarPlus aria-hidden="true" className="h-4 w-4 text-studio-primary" />
+          Salvar na agenda
+        </a>
+        {settings.address ? (
+          <a
+            href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(settings.address)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-studio-border bg-white px-3 text-xs font-semibold text-studio-ink transition-[background-color,border-color] duration-150 hover:border-studio-rose/60 hover:bg-studio-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-studio-primary/35"
+          >
+            <Navigation aria-hidden="true" className="h-4 w-4 text-studio-primary" />
+            Como chegar
+          </a>
+        ) : null}
+      </div>
+
+      <Button type="button" variant="ghost" fullWidth onClick={onNewBooking}>
         <RotateCcw aria-hidden="true" className="h-4 w-4" /> Fazer outro agendamento
       </Button>
     </div>
